@@ -15,6 +15,7 @@ import { ArrowDownToLine, ArrowRightToLine, Crosshair, EyeOff, Info, Maximize, M
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { PlanDetail, Status } from '@/api/types'
+import { ReadyMark, StatusIcon } from '@/components/StatusControl'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/misc'
 import { t } from '@/i18n'
@@ -156,7 +157,7 @@ function MindMapInner({ plan, selectedId, onSelect, onSetStatus }: Props) {
           style: { width: box.width, height: box.height },
           width: box.width,
           height: box.height,
-          data: { node: n, selected: n.id === selectedId, direction, accent: plan.subject_color, dimmed, onToggleCollapse: toggleCollapse, onSetStatus },
+          data: { node: n, selected: n.id === selectedId, direction, dimmed, onToggleCollapse: toggleCollapse, onSetStatus },
         } as PlanGroupFlowNode)
       } else {
         out.push({
@@ -171,7 +172,6 @@ function MindMapInner({ plan, selectedId, onSelect, onSetStatus }: Props) {
             hiddenCount: graph.hiddenDescendants.get(n.id) ?? 0,
             hasChildren: !!children.get(n.id)?.length,
             direction,
-            accent: plan.subject_color,
             dimmed,
             onToggleCollapse: toggleCollapse,
             onSetStatus,
@@ -180,7 +180,7 @@ function MindMapInner({ plan, selectedId, onSelect, onSetStatus }: Props) {
       }
     }
     return out
-  }, [graph, boxes, selectedId, collapsed, children, direction, plan.subject_color, related, focus, toggleCollapse, onSetStatus])
+  }, [graph, boxes, selectedId, collapsed, children, direction, related, focus, toggleCollapse, onSetStatus])
 
   const rfEdges: Edge[] = useMemo(
     () => graph.edges.filter((e) => e.kind !== 'hierarchy').map((e) => toEdge(e, selectedId)),
@@ -209,7 +209,7 @@ function MindMapInner({ plan, selectedId, onSelect, onSetStatus }: Props) {
         zoomOnScroll={!isMobile}
         onlyRenderVisibleElements={plan.nodes.length > 150}
       >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="var(--line-strong)" />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="var(--line)" />
         {!isMobile && <Controls showInteractive={false} position="bottom-right" />}
         {!isMobile && plan.nodes.length > 12 && (
           <MiniMap
@@ -219,13 +219,13 @@ function MindMapInner({ plan, selectedId, onSelect, onSetStatus }: Props) {
             nodeColor={(n) => (n.type === 'planGroup' ? 'transparent' : STATUS_COLOR[(n as PlanFlowNode).data.node.progress.status])}
             nodeStrokeColor={(n) => (n.type === 'planGroup' ? 'var(--line-strong)' : 'transparent')}
             nodeStrokeWidth={4}
-            maskColor="color-mix(in oklab, var(--bg-sunken) 75%, transparent)"
-            style={{ background: 'var(--bg-elevated)', borderRadius: 10, border: '1px solid var(--line)', width: 160, height: 100 }}
+            maskColor="color-mix(in oklab, var(--bg) 70%, transparent)"
+            style={{ background: 'var(--bg-elevated)', borderRadius: 12, border: '1px solid var(--line)', width: 160, height: 100 }}
           />
         )}
       </ReactFlow>
 
-      <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1 rounded-lg border bg-bg-elevated/90 p-1 shadow-card backdrop-blur">
+      <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-0.5 rounded-full border border-line-strong bg-bg-pop p-1">
         <Tooltip content={t('plan.direction')}>
           <Button size="icon-sm" variant="ghost" onClick={() => changeDirection(direction === 'RIGHT' ? 'DOWN' : 'RIGHT')}>
             {direction === 'RIGHT' ? <ArrowRightToLine className="h-4 w-4" /> : <ArrowDownToLine className="h-4 w-4" />}
@@ -243,12 +243,12 @@ function MindMapInner({ plan, selectedId, onSelect, onSetStatus }: Props) {
         </Tooltip>
         <span className="mx-0.5 h-5 w-px bg-line" />
         <Tooltip content={t('plan.onlyUnfinished')}>
-          <Button size="icon-sm" variant={hideFinished ? 'secondary' : 'ghost'} onClick={() => setHideFinished(!hideFinished)} className={cn(hideFinished && 'text-accent')}>
+          <Button size="icon-sm" variant={hideFinished ? 'secondary' : 'ghost'} onClick={() => setHideFinished(!hideFinished)} aria-pressed={hideFinished}>
             <EyeOff className="h-4 w-4" />
           </Button>
         </Tooltip>
         <Tooltip content={t('plan.focus')}>
-          <Button size="icon-sm" variant={focus ? 'secondary' : 'ghost'} disabled={selectedId === null && !focus} onClick={() => setFocus(!focus)} className={cn(focus && 'text-accent')}>
+          <Button size="icon-sm" variant={focus ? 'secondary' : 'ghost'} disabled={selectedId === null && !focus} onClick={() => setFocus(!focus)} aria-pressed={focus}>
             <Crosshair className="h-4 w-4" />
           </Button>
         </Tooltip>
@@ -263,7 +263,7 @@ function MindMapInner({ plan, selectedId, onSelect, onSetStatus }: Props) {
           </Button>
         </Tooltip>
       </div>
-      {legendOpen && <Legend accent={plan.subject_color} />}
+      {legendOpen && <Legend />}
     </div>
   )
 }
@@ -283,17 +283,18 @@ function toEdge(e: GraphEdge, selectedId: number | null): Edge {
   }
 }
 
-function Legend({ accent }: { accent: string }) {
+/** Every swatch is the mark it explains, scaled down. */
+function Legend() {
   const row = 'flex items-center gap-2 text-xs text-fg-muted'
   return (
-    <div className="absolute top-14 left-3 z-10 w-56 space-y-2 rounded-lg border bg-bg-elevated/95 p-3 shadow-card backdrop-blur animate-rise">
+    <div className="absolute top-14 left-3 z-10 w-56 space-y-2 rounded-lg border border-line-strong bg-bg-pop p-3 shadow-pop animate-rise">
       {(['not_started', 'in_progress', 'understood', 'mastered'] as Status[]).map((s) => (
         <div key={s} className={row}>
-          <span className="h-3 w-3 rounded-sm" style={{ background: STATUS_COLOR[s] }} /> {t(`status.${s}`)}
+          <StatusIcon status={s} className="h-3.5 w-3.5" /> {t(`status.${s}`)}
         </div>
       ))}
       <div className={row}>
-        <span className="h-3 w-3 rounded-full border-2" style={{ borderColor: accent, boxShadow: `0 0 0 3px color-mix(in oklab, ${accent} 30%, transparent)` }} /> {t('status.ready')}
+        <ReadyMark /> {t('status.ready')}
       </div>
       <div className="my-1 h-px bg-line" />
       <div className={row}>
@@ -303,7 +304,7 @@ function Legend({ accent }: { accent: string }) {
         <svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="var(--fg-subtle)" strokeWidth="2" strokeDasharray="5 4" /></svg> {t('plan.recommendedEdge')}
       </div>
       <div className={row}>
-        <svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="var(--status-mastered)" strokeWidth="2" /></svg> {t('status.understood')} ✓
+        <svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="var(--status-mastered)" strokeWidth="2" /></svg> {t('plan.satisfiedEdge')}
       </div>
     </div>
   )

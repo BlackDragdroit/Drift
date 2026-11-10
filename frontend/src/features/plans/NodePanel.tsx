@@ -11,14 +11,14 @@ import { StatusDot, StatusSegmented } from '@/components/StatusControl'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/input'
-import { Badge, Spinner } from '@/components/ui/misc'
+import { Badge, Difficulty, Spinner } from '@/components/ui/misc'
 import { formatElapsed, useElapsed } from '@/components/StudyTimer'
 import { requestTimerPopout } from '@/components/TimerPopout'
 import { ExerciseDialog } from '@/features/exercises/ExerciseDialog'
 import { ExerciseRow } from '@/features/exercises/ExerciseRow'
 import { NodeFormulas } from '@/features/formulas/NodeFormulas'
 import { t } from '@/i18n'
-import { cn, difficultyDots, formatMinutes } from '@/lib/utils'
+import { cn, formatMinutes } from '@/lib/utils'
 
 import { NodeEditDialog } from './NodeEditDialog'
 
@@ -68,7 +68,11 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
                 {parent.title} ›
               </button>
             )}
-            <h2 className={cn('leading-tight font-semibold tracking-tight', wide ? 'text-2xl' : 'text-lg')}>{node.title}</h2>
+            {wide ? (
+              <h1 className="text-2xl leading-tight font-semibold tracking-tight">{node.title}</h1>
+            ) : (
+              <h2 className="text-lg leading-tight font-semibold tracking-tight">{node.title}</h2>
+            )}
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted">
               {node.estimated_minutes > 0 && (
                 <span className="inline-flex items-center gap-1">
@@ -76,8 +80,8 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
                 </span>
               )}
               {node.difficulty && (
-                <span className="inline-flex items-center gap-1">
-                  <Gauge className="h-3.5 w-3.5" /> <span className="tracking-tighter">{difficultyDots(node.difficulty)}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Gauge className="h-3.5 w-3.5" /> <Difficulty value={node.difficulty} />
                 </span>
               )}
               <code className="font-mono text-[11px] text-fg-subtle">{node.key}</code>
@@ -97,9 +101,9 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
         <div className="mt-3">
           <StatusSegmented value={status} onChange={(s) => onSetStatus(node.id, s)} />
         </div>
-        <SessionRow node={node} subjectColor={plan.subject_color} />
+        <SessionRow node={node} />
         {node.ready && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs" style={{ color: plan.subject_color }}>
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-fg">
             <Sparkles className="h-3.5 w-3.5" /> {t('node.readyHint')}
           </p>
         )}
@@ -168,7 +172,7 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
                 <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-fg-subtle" />
                 <div className="min-w-0">
                   {r.url ? (
-                    <a href={r.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-accent hover:underline">
+                    <a href={r.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg">
                       {r.title} <ExternalLink className="h-3 w-3" />
                     </a>
                   ) : (
@@ -207,7 +211,7 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
         )}
       </Section>
 
-      <CardsSection node={node} plan={plan} />
+      <CardsSection node={node} />
 
       <NodeFormulas node={node} plan={plan} />
 
@@ -227,7 +231,7 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
   )
 }
 
-function SessionRow({ node, subjectColor }: { node: NodeDetail; subjectColor: string }) {
+function SessionRow({ node }: { node: NodeDetail }) {
   const { data: active } = useActiveSession()
   const start = useStartSession()
   const stop = useStopSession()
@@ -238,11 +242,11 @@ function SessionRow({ node, subjectColor }: { node: NodeDetail; subjectColor: st
     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
       {mine ? (
         <Button size="sm" variant="secondary" onClick={() => stop.mutate({ id: mine.id })} disabled={stop.isPending} className="gap-1.5">
-          <Square className="h-3 w-3 fill-current text-emerald-500" /> {t('timer.stop')} <span className="font-mono tabular-nums">{formatElapsed(elapsed)}</span>
+          <Square className="h-3 w-3 fill-current text-positive" /> {t('timer.stop')} <span>{formatElapsed(elapsed)}</span>
         </Button>
       ) : (
         <Button size="sm" variant="outline" onClick={() => { start.mutate({ node_id: node.id }); requestTimerPopout() }} disabled={start.isPending} className="gap-1.5">
-          <Play className="h-3 w-3" style={{ color: subjectColor }} /> {t('timer.start')}
+          <Play className="h-3 w-3 fill-current" /> {t('timer.start')}
         </Button>
       )}
       {(actual > 0 || node.estimated_minutes > 0) && (
@@ -260,10 +264,10 @@ function SessionRow({ node, subjectColor }: { node: NodeDetail; subjectColor: st
 function Section({ title, icon, meta, children }: { title: string; icon?: React.ReactNode; meta?: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
+      <h3 className="mb-1.5 flex items-center gap-1.5 label">
         {icon}
         {title}
-        {meta && <span className="ml-auto font-normal normal-case tabular-nums">{meta}</span>}
+        {meta && <span className="ml-auto font-normal tabular-nums">{meta}</span>}
       </h3>
       {children}
     </section>
@@ -282,7 +286,7 @@ function LinkList({ items, plan, onSelect }: { items: Prerequisite[]; plan: Plan
             <button onClick={() => onSelect(target.id)} className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm hover:bg-bg-sunken">
               <StatusDot status={target.progress.status} />
               <span className={cn('truncate', p.kind === 'recommended' && 'text-fg-muted')}>{target.title}</span>
-              {p.kind === 'recommended' && <span className="ml-auto text-[10px] text-fg-subtle italic">{t('plan.recommendedEdge').toLowerCase()}</span>}
+              {p.kind === 'recommended' && <span className="ml-auto text-[11px] text-fg-subtle italic">{t('plan.recommendedEdge').toLowerCase()}</span>}
             </button>
             {p.note && (
               <div className="pl-6 text-xs text-fg-subtle [&_.prose-md]:text-xs [&_.prose-md]:text-fg-subtle">
@@ -296,7 +300,7 @@ function LinkList({ items, plan, onSelect }: { items: Prerequisite[]; plan: Plan
   )
 }
 
-function CardsSection({ node, plan }: { node: NodeDetail; plan: PlanDetail }) {
+function CardsSection({ node }: { node: NodeDetail }) {
   const { data: cards = [] } = useNodeCards(node.id)
   const create = useCreateCard()
   const del = useDeleteCard()
@@ -342,7 +346,7 @@ function CardsSection({ node, plan }: { node: NodeDetail; plan: PlanDetail }) {
             disabled={generate.isPending}
             onClick={() => generate.mutate({ nodeId: node.id, count: 5 }, { onSuccess: (r) => setMessage(t('cards.generated', { n: r.created })), onError: (e) => setMessage(e.message) })}
           >
-            {generate.isPending ? <Spinner /> : <Sparkles className="h-3.5 w-3.5" style={{ color: plan.subject_color }} />} {generate.isPending ? t('cards.generating') : t('cards.generate')}
+            {generate.isPending ? <Spinner /> : <Sparkles className="h-3.5 w-3.5" />} {generate.isPending ? t('cards.generating') : t('cards.generate')}
           </Button>
         </div>
       )}
@@ -363,10 +367,10 @@ function FlashcardRow({ front, back, source, onDelete }: { front: string; back: 
         <ChevronDown className={cn('mt-0.5 h-4 w-4 shrink-0 text-fg-subtle transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
-        <div className="border-t bg-bg-sunken/50 px-3 py-2 text-sm">
+        <div className="border-t bg-bg-sunken px-3 py-2 text-sm">
           <Markdown>{back}</Markdown>
           {onDelete && (
-            <button onClick={onDelete} className="mt-1 text-[11px] text-fg-subtle hover:text-red-600">{t('cards.delete')}</button>
+            <button onClick={onDelete} className="mt-1 text-[11px] text-fg-subtle hover:text-negative">{t('cards.delete')}</button>
           )}
         </div>
       )}
@@ -405,13 +409,13 @@ function NotesEditor({ planId, nodeId, initial, tall }: { planId: number; nodeId
 
   return (
     <section>
-      <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
+      <h3 className="mb-1.5 flex items-center gap-1.5 label">
         {t('node.notes')}
-        <span className="ml-auto flex items-center gap-2 font-normal normal-case">
+        <span className="ml-auto flex items-center gap-2 font-normal">
           {save.isPending ? <Spinner className="h-3 w-3" /> : dirty ? <span>{t('common.unsaved')}</span> : value.trim() ? <span className="text-fg-subtle">{t('common.saved')}</span> : null}
-          <span className="inline-flex rounded-md border p-0.5">
+          <span className="inline-flex rounded-full bg-bg-sunken p-0.5">
             {(['write', 'preview'] as const).map((m) => (
-              <button key={m} onClick={() => setMode(m)} className={cn('rounded px-2 py-0.5 text-[11px]', mode === m ? 'bg-bg-sunken text-fg' : 'text-fg-muted')}>
+              <button key={m} onClick={() => setMode(m)} className={cn('rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors', mode === m ? 'bg-bg-active text-fg' : 'text-fg-muted hover:text-fg')}>
                 {t(`node.${m}`)}
               </button>
             ))}
@@ -430,7 +434,7 @@ function NotesEditor({ planId, nodeId, initial, tall }: { planId: number; nodeId
           className={cn('font-mono text-xs leading-relaxed', tall ? 'min-h-[360px] text-[13px]' : 'min-h-[140px]')}
         />
       ) : (
-        <div className="min-h-[60px] rounded-md border bg-bg-sunken/40 px-3 py-2" onDoubleClick={() => setMode('write')}>
+        <div className="well min-h-[60px] rounded-md px-3 py-2" onDoubleClick={() => setMode('write')}>
           {value.trim() ? <Markdown>{value}</Markdown> : <p className="text-sm text-fg-subtle">{t('node.notesPlaceholder')}</p>}
         </div>
       )}

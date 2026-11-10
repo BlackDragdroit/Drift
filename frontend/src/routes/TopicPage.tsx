@@ -47,8 +47,8 @@ export function TopicPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center gap-2 px-3 py-2.5 md:px-6">
+      <header className="sticky top-0 z-20 border-b bg-bg">
+        <div className="mx-auto flex min-h-16 max-w-4xl items-center gap-2 px-4 py-2.5 md:px-6">
           <Button variant="ghost" size="icon-sm" asChild className="-ml-1 shrink-0" aria-label={t('node.backToPlan')}>
             <Link to={`/plans/${plan.id}?node=${nodeId}`}>
               <ArrowLeft className="h-4 w-4" />

@@ -39,7 +39,7 @@ can be installed as a PWA.
 ## Stack
 
 - **Backend:** Python 3.11+, FastAPI, SQLAlchemy 2, SQLite (FTS5), Alembic, Pydantic v2, PyMuPDF, Anthropic SDK (structured outputs), py-fsrs
-- **Frontend:** React 19, TypeScript, Vite, Tailwind v4, Radix, React Flow + ELK, KaTeX, TanStack Query, cmdk
+- **Frontend:** React 19, TypeScript, Vite, Tailwind v4, Radix, React Flow + ELK, KaTeX, TanStack Query, cmdk, Inter (self-hosted)
 - **Deploy:** multi-stage `Dockerfile`, `docker-compose.yml`, Coolify guide
 
 Docs: [architecture](docs/architecture.md) · [plan format](docs/plan-format.md) · [decisions](docs/decisions.md) · [Coolify setup](docs/coolify-setup.md)

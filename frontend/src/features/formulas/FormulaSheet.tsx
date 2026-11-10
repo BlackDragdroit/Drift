@@ -82,7 +82,7 @@ export function FormulaSheet({ plan, onSelect }: Props) {
   }
 
   const addForm = (
-    <div className="rounded-xl border bg-bg-elevated p-4 shadow-card animate-rise print:hidden">
+    <div className="card p-4 animate-rise print:hidden">
       <FormulaEditor value={draft} onChange={setDraft} topics={topics} autoFocus />
       <div className="mt-3 flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>{t('common.cancel')}</Button>
@@ -94,10 +94,10 @@ export function FormulaSheet({ plan, onSelect }: Props) {
   )
 
   return (
-    <div className="formula-sheet mx-auto w-full max-w-3xl px-3 py-4 md:px-6 print:max-w-none print:px-0 print:py-0">
+    <div className="formula-sheet mx-auto w-full max-w-3xl px-4 py-4 md:px-6 print:max-w-none print:px-0 print:py-0">
       <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Sigma className="h-4 w-4" style={{ color: plan.subject_color }} /> {t('formulas.title')}
+          <Sigma className="h-4 w-4 text-fg-muted" /> {t('formulas.title')}
           <span className="text-sm font-normal text-fg-muted tabular-nums">{t('formulas.count', { n: entries.length })}</span>
         </h2>
         <div className="ml-auto flex items-center gap-1.5">
@@ -140,7 +140,6 @@ export function FormulaSheet({ plan, onSelect }: Props) {
             <TopicGroup
               key={g.nodeId ?? 'general'}
               group={g}
-              plan={plan}
               onSelect={onSelect}
               onAdd={() => openAdd(g.nodeId)}
               addDisabled={adding !== false}
@@ -180,7 +179,7 @@ export function FormulaSheet({ plan, onSelect }: Props) {
   )
 }
 
-function TopicGroup({ group: g, plan, onSelect, onAdd, addDisabled, addForm, onAddCandidates, children }: { group: Group; plan: PlanDetail; onSelect: (id: number | null) => void; onAdd: () => void; addDisabled: boolean; addForm: React.ReactNode; onAddCandidates?: (items: FormulaCandidate[]) => Promise<void>; children: React.ReactNode }) {
+function TopicGroup({ group: g, onSelect, onAdd, addDisabled, addForm, onAddCandidates, children }: { group: Group; onSelect: (id: number | null) => void; onAdd: () => void; addDisabled: boolean; addForm: React.ReactNode; onAddCandidates?: (items: FormulaCandidate[]) => Promise<void>; children: React.ReactNode }) {
   const harvest = useHarvest({ node_id: g.nodeId ?? -1 })
   return (
     <section className="break-inside-avoid">
@@ -195,7 +194,7 @@ function TopicGroup({ group: g, plan, onSelect, onAdd, addDisabled, addForm, onA
         <span className="ml-auto flex items-center print:hidden">
           {onAddCandidates && (
             <Button size="icon-sm" variant="ghost" onClick={harvest.run} disabled={harvest.pending || !!harvest.data} aria-label={t('formulas.harvestFromTopic')} title={t('formulas.harvestFromTopic')}>
-              {harvest.pending ? <Spinner className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" style={{ color: plan.subject_color }} />}
+              {harvest.pending ? <Spinner className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
             </Button>
           )}
           <Button size="icon-sm" variant="ghost" onClick={onAdd} aria-label={t('formulas.add')} title={t('formulas.add')} disabled={addDisabled}>
@@ -205,7 +204,7 @@ function TopicGroup({ group: g, plan, onSelect, onAdd, addDisabled, addForm, onA
       </header>
       {children}
       {addForm && <div className="mt-2">{addForm}</div>}
-      {harvest.error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{harvest.error.message}</p>}
+      {harvest.error && <p className="mt-2 text-xs text-negative">{harvest.error.message}</p>}
       {harvest.data && onAddCandidates && (
         <div className="mt-2 print:hidden">
           <HarvestResults data={harvest.data} onAdd={onAddCandidates} onClose={harvest.reset} />
@@ -217,7 +216,7 @@ function TopicGroup({ group: g, plan, onSelect, onAdd, addDisabled, addForm, onA
 
 function EntryRow({ entry, first, last, onEdit, onDelete, onMove }: { entry: Formula; first: boolean; last: boolean; onEdit: () => void; onDelete: () => void; onMove: (dir: -1 | 1) => void }) {
   return (
-    <li className="group rounded-lg border bg-bg-elevated px-3 py-2.5 shadow-card print:border-0 print:px-0 print:py-1 print:shadow-none">
+    <li className="group card rounded-lg px-3 py-2.5 print:border-0 print:px-0 print:py-1 print:shadow-none">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
         <div className="min-w-0 flex-1">
           {entry.title && (
@@ -239,7 +238,7 @@ function EntryRow({ entry, first, last, onEdit, onDelete, onMove }: { entry: For
           <Button size="icon-sm" variant="ghost" onClick={onEdit} aria-label={t('formulas.edit')} title={t('formulas.edit')}>
             <Pencil className="h-3.5 w-3.5" />
           </Button>
-          <Button size="icon-sm" variant="ghost" onClick={onDelete} aria-label={t('formulas.delete')} title={t('formulas.delete')} className="hover:text-red-600">
+          <Button size="icon-sm" variant="ghost" onClick={onDelete} aria-label={t('formulas.delete')} title={t('formulas.delete')} className="hover:text-negative">
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -251,7 +250,7 @@ function EntryRow({ entry, first, last, onEdit, onDelete, onMove }: { entry: For
 function EditEntry({ entry, topics, pending, onCancel, onSave }: { entry: Formula; topics: TopicOption[]; pending: boolean; onCancel: () => void; onSave: (d: FormulaDraft) => void }) {
   const [draft, setDraft] = useState<FormulaDraft>({ title: entry.title, content: entry.content, note: entry.note, node_id: entry.node_id })
   return (
-    <div className="rounded-xl border bg-bg-elevated p-4 shadow-card animate-rise">
+    <div className="card p-4 animate-rise">
       <FormulaEditor value={draft} onChange={setDraft} topics={topics} autoFocus />
       <div className="mt-3 flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onCancel}>{t('common.cancel')}</Button>

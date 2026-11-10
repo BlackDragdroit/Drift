@@ -83,21 +83,27 @@ export function PlanPage() {
     if (confirm(t('common.confirmDelete', { name: plan.title }))) del.mutate(plan.id, { onSuccess: () => navigate(`/subjects/${plan.subject_id}`) })
   }
 
-  const tab = (v: View, icon: React.ReactNode, label: string) => (
+  // `row`: the tabs on their own line below the title (phone and tablet); four equal cells on a phone
+  const tab = (v: View, icon: React.ReactNode, label: string, row = false) => (
     <Link
       to={`/plans/${plan.id}/${v}${selectedId ? `?node=${selectedId}` : ''}`}
       replace
-      className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors md:px-3', view === v ? 'bg-bg-elevated text-fg shadow-sm' : 'text-fg-muted hover:text-fg')}
+      aria-current={view === v ? 'page' : undefined}
+      className={cn(
+        'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors',
+        row ? 'flex-1 sm:flex-none' : 'shrink-0',
+        view === v ? 'bg-bg-active text-fg' : 'text-fg-muted hover:text-fg',
+      )}
     >
-      {icon}
+      <span className={cn('inline-flex', row && 'max-sm:hidden')}>{icon}</span>
       {label}
     </Link>
   )
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] flex-col md:h-dvh">
-      <header className="z-20 border-b bg-bg/85 backdrop-blur print:hidden">
-        <div className="flex items-center gap-2 px-3 py-2.5 md:px-5">
+      <header className="z-20 border-b bg-bg print:hidden">
+        <div className="flex min-h-16 items-center gap-2 px-3 py-2.5 md:px-5">
           <Button variant="ghost" size="icon-sm" asChild className="-ml-1 shrink-0">
             <Link to={`/subjects/${plan.subject_id}`} aria-label={t('common.back')}>
               <ArrowLeft className="h-4 w-4" />
@@ -108,16 +114,20 @@ export function PlanPage() {
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: plan.subject_color }} />
               <h1 className="truncate text-base leading-tight font-semibold tracking-tight md:text-lg">{plan.title}</h1>
             </div>
-            <div className="mt-0.5 flex items-center gap-2 text-[11px] text-fg-muted md:text-xs">
-              <span className="truncate">{plan.subject_name}</span>
-              <span>·</span>
-              <span className="tabular-nums">{t('plan.progress', { done: plan.progress.nodes_done, total: plan.progress.nodes_total })}</span>
-              <span className="hidden sm:inline">·</span>
-              <span className="hidden tabular-nums sm:inline">{t('plan.remaining', { time: formatMinutes(remaining) })}</span>
+            <div className="mt-0.5 flex items-center gap-2 text-xs whitespace-nowrap text-fg-muted">
+              {plan.subject_name !== plan.title && (
+                <>
+                  <span className="truncate">{plan.subject_name}</span>
+                  <span>·</span>
+                </>
+              )}
+              <span className="shrink-0">{t('plan.progress', { done: plan.progress.nodes_done, total: plan.progress.nodes_total })}</span>
+              <span className="hidden shrink-0 xl:inline">·</span>
+              <span className="hidden shrink-0 xl:inline">{t('plan.remaining', { time: formatMinutes(remaining) })}</span>
               {plan.progress.ready_count > 0 && (
                 <>
-                  <span className="hidden sm:inline">·</span>
-                  <span className="hidden font-medium sm:inline" style={{ color: plan.subject_color }}>
+                  <span className="hidden shrink-0 sm:inline">·</span>
+                  <span className="hidden shrink-0 font-medium text-fg sm:inline">
                     {t('plan.readyCount', { n: plan.progress.ready_count })}
                   </span>
                 </>
@@ -126,13 +136,13 @@ export function PlanPage() {
           </div>
           {plan.exam_date && days !== null && (
             <button onClick={() => setEditOpen(true)} className="hidden sm:block">
-              <Badge color={days <= 7 && days >= 0 ? '#ef4444' : plan.subject_color}>
+              <Badge color={days <= 7 && days >= 0 ? 'var(--negative)' : undefined}>
                 <CalendarClock className="h-3 w-3" />
                 {days >= 0 ? t('dashboard.daysLeft', { n: days }) : formatDate(plan.exam_date)}
               </Badge>
             </button>
           )}
-          <div className="hidden items-center rounded-lg bg-bg-sunken p-0.5 md:flex">
+          <div className="hidden items-center rounded-full bg-bg-sunken p-0.5 lg:flex">
             {tab('map', <Waypoints className="h-4 w-4" />, t('plan.map'))}
             {tab('outline', <ListTree className="h-4 w-4" />, t('plan.outline'))}
             {tab('schedule', <CalendarDays className="h-4 w-4" />, t('plan.schedule'))}
@@ -167,15 +177,15 @@ export function PlanPage() {
           </Dropdown>
         </div>
         <ProgressBar value={plan.progress.percent} color={plan.subject_color} height="h-[3px]" className="rounded-none" />
-        <div className="scrollbar-none flex items-center gap-1 overflow-x-auto border-t bg-bg-sunken/60 px-2 py-1 md:hidden">
-          {tab('map', <Waypoints className="h-4 w-4" />, t('plan.map'))}
-          {tab('outline', <ListTree className="h-4 w-4" />, t('plan.outline'))}
-          {tab('schedule', <CalendarDays className="h-4 w-4" />, t('plan.schedule'))}
-          {tab('formulas', <Sigma className="h-4 w-4" />, t('formulas.tab'))}
-        </div>
+        <nav className="flex items-center gap-1 border-t px-3 py-1 lg:hidden">
+          {tab('map', <Waypoints className="h-4 w-4" />, t('plan.map'), true)}
+          {tab('outline', <ListTree className="h-4 w-4" />, t('plan.outline'), true)}
+          {tab('schedule', <CalendarDays className="h-4 w-4" />, t('plan.schedule'), true)}
+          {tab('formulas', <Sigma className="h-4 w-4" />, t('formulas.tab'), true)}
+        </nav>
       </header>
 
-      <div className={cn('relative min-h-0 flex-1', view !== 'map' && 'scrollbar-thin overflow-y-auto')}>
+      <div className={cn('relative min-h-0 flex-1', view !== 'map' && 'scrollbar-thin overflow-y-auto', view !== 'map' && selectedId !== null && 'md:pr-[440px]')}>
         {view === 'map' ? (
           <Suspense fallback={<Centered><Spinner className="h-5 w-5" /></Centered>}>
             <MindMap plan={plan} selectedId={selectedId} onSelect={select} onSetStatus={onSetStatus} />

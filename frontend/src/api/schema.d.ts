@@ -2522,7 +2522,7 @@ export interface components {
             name: string;
             /**
              * Color
-             * @default #6366f1
+             * @default #0ea5e9
              */
             color: string;
             /**

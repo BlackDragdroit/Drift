@@ -61,8 +61,8 @@ export function FormulaQuickAdd({ exercise, open, onOpenChange }: { exercise: Ex
             </div>
             {done > 0 && planId && (
               <p className="flex items-center gap-2 text-xs text-fg-muted animate-rise">
-                <Sigma className="h-3.5 w-3.5 text-emerald-500" /> {t('formulas.added')}
-                <Link to={`/plans/${planId}/formulas`} className="text-accent hover:underline">{t('formulas.openSheet')}</Link>
+                <Sigma className="h-3.5 w-3.5 text-positive" /> {t('formulas.added')}
+                <Link to={`/plans/${planId}/formulas`} className="text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg">{t('formulas.openSheet')}</Link>
               </p>
             )}
           </div>

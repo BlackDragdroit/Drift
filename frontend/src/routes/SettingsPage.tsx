@@ -56,12 +56,12 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={t('settings.title')} />
+      <PageHeader title={t('settings.title')} width="max-w-2xl" />
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-6 md:px-6">
         <Card title={t('settings.appearance')}>
-          <div className="inline-flex rounded-lg border bg-bg-sunken p-0.5">
+          <div className="inline-flex rounded-full bg-bg-sunken p-0.5">
             {themes.map((o) => (
-              <button key={o.value} onClick={() => setTheme(o.value)} className={cn('flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm', theme === o.value ? 'bg-bg-elevated shadow-sm' : 'text-fg-muted hover:text-fg')}>
+              <button key={o.value} onClick={() => setTheme(o.value)} aria-pressed={theme === o.value} className={cn('flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors', theme === o.value ? 'bg-bg-active text-fg' : 'text-fg-muted hover:text-fg')}>
                 {o.icon} {o.label}
               </button>
             ))}
@@ -74,12 +74,12 @@ export function SettingsPage() {
         <Card title={t('settings.data')}>
           {stats && (
             <dl className="mb-4 grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-lg bg-bg-sunken/60 p-3">
-                <dt className="text-[11px] text-fg-muted uppercase">{t('settings.dbSize')}</dt>
+              <div className="rounded-lg bg-bg-sunken p-3">
+                <dt className="text-xs text-fg-muted">{t('settings.dbSize')}</dt>
                 <dd className="font-semibold tabular-nums">{bytes(stats.db_bytes)}</dd>
               </div>
-              <div className="rounded-lg bg-bg-sunken/60 p-3">
-                <dt className="text-[11px] text-fg-muted uppercase">{t('settings.uploadsSize')}</dt>
+              <div className="rounded-lg bg-bg-sunken p-3">
+                <dt className="text-xs text-fg-muted">{t('settings.uploadsSize')}</dt>
                 <dd className="font-semibold tabular-nums">{bytes(stats.uploads_bytes)}</dd>
               </div>
             </dl>
@@ -105,8 +105,8 @@ export function SettingsPage() {
               <p className="text-xs text-fg-subtle">Server-side copies: {stats.previous_backups.join(', ')}</p>
             )}
           </div>
-          {message && <p className="mt-3 text-sm text-emerald-600 dark:text-emerald-400">{message}</p>}
-          {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+          {message && <p className="mt-3 text-sm text-positive">{message}</p>}
+          {error && <p className="mt-3 text-sm text-negative">{error}</p>}
           <button className="sr-only" onClick={() => refetch()}>refresh</button>
         </Card>
 
@@ -123,8 +123,8 @@ export function SettingsPage() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border bg-bg-elevated p-5 shadow-card">
-      <h2 className="mb-3 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{title}</h2>
+    <section className="card p-5">
+      <h2 className="mb-3 text-sm font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   )

@@ -109,7 +109,7 @@ export function ReviewPage() {
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] flex-col md:h-dvh">
-      <header className="z-20 border-b bg-bg/85 backdrop-blur">
+      <header className="z-20 border-b bg-bg">
         <div className="flex items-center gap-2 px-3 py-2 md:px-4">
           <Button variant="ghost" size="icon-sm" asChild className="-ml-1 shrink-0">
             <Link to={`/subjects/${doc.subject_id}`} aria-label={t('common.back')}>
@@ -123,7 +123,7 @@ export function ReviewPage() {
           <span className="hidden items-center gap-1 text-[11px] text-fg-subtle sm:inline-flex">
             {saveState === 'saving' && <><Loader2 className="h-3 w-3 animate-spin" /> {t('review.draftSaving')}</>}
             {saveState === 'saved' && <><Check className="h-3 w-3" /> {t('review.draftSaved')}</>}
-            {saveState === 'error' && <><AlertCircle className="h-3 w-3 text-red-500" /> {t('common.error')}</>}
+            {saveState === 'error' && <><AlertCircle className="h-3 w-3 text-negative" /> {t('common.error')}</>}
           </span>
           {job.status === 'review' && (
             <Button variant="primary" size="sm" onClick={onCommit} disabled={commit.isPending || nonEmpty === 0}>
@@ -176,8 +176,8 @@ export function ReviewPage() {
             <div className={cn('scrollbar-thin min-h-0 flex-1 overflow-y-auto bg-bg', isMobile ? 'w-full' : '')}>
               <div className="mx-auto max-w-2xl space-y-3 p-3 md:p-4">
                 {job.notes.length > 0 && (
-                  <div className="flex gap-2 rounded-lg border border-sky-500/30 bg-sky-500/5 p-3 text-xs">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-500" />
+                  <div className="flex gap-2 rounded-lg bg-info/10 p-3 text-xs">
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" />
                     <div>
                       <p className="mb-0.5 font-medium">{t('review.notes')}</p>
                       <ul className="list-disc space-y-0.5 pl-4 text-fg-muted">{job.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>

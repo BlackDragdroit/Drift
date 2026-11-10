@@ -26,11 +26,11 @@ export function NodeFormulas({ node, plan }: { node: NodeDetail; plan: PlanDetai
 
   return (
     <section>
-      <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">
+      <h3 className="mb-1.5 flex items-center gap-1.5 label">
         <Sigma className="h-3.5 w-3.5" />
         {t('formulas.title')}
         {all.length > 0 && (
-          <Link to={`/plans/${plan.id}/formulas`} className="ml-auto font-normal normal-case text-accent hover:underline">
+          <Link to={`/plans/${plan.id}/formulas`} className="ml-auto font-normal text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg">
             {t('formulas.inSheet', { n: all.length })}
           </Link>
         )}

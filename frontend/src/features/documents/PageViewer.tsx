@@ -60,7 +60,7 @@ export function PageViewer({ documentId, page, pageCount, onPageChange, overlays
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-1 border-b bg-bg-elevated/80 px-2 py-1.5">
+      <div className="flex items-center gap-1 border-b bg-bg-elevated px-2 py-1.5">
         <Button size="icon-sm" variant="ghost" onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label="Previous page">
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -89,7 +89,7 @@ export function PageViewer({ documentId, page, pageCount, onPageChange, overlays
       <div className="scrollbar-thin min-h-0 flex-1 overflow-auto bg-bg-sunken p-3">
         <div
           ref={imgWrap}
-          className={cn('relative mx-auto bg-white shadow-card select-none', drawEnabled && 'cursor-crosshair')}
+          className={cn('relative mx-auto bg-white select-none', drawEnabled && 'cursor-crosshair')}
           style={{ width: `${zoom * 100}%`, maxWidth: zoom === 1 ? 900 : undefined, touchAction: drawEnabled ? 'none' : 'auto' }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -102,15 +102,15 @@ export function PageViewer({ documentId, page, pageCount, onPageChange, overlays
               key={o.id}
               type="button"
               onClick={(e) => { e.stopPropagation(); onOverlayClick?.(o.id) }}
-              className={cn('absolute rounded-sm border-2 transition-colors', o.active ? 'border-accent bg-accent/10' : 'border-amber-500/70 bg-amber-400/10 hover:bg-amber-400/20')}
+              className={cn('absolute rounded-sm border-2 transition-colors', o.active ? 'border-sky-600 bg-sky-500/15' : 'border-amber-600/80 bg-amber-500/10 hover:bg-amber-500/20')}
               style={{ ...rectStyle(o.bbox), pointerEvents: drawEnabled ? 'none' : 'auto' }}
               aria-label={o.label}
             >
-              {o.label && <span className="absolute -top-5 left-0 rounded bg-fg px-1 text-[10px] whitespace-nowrap text-bg">{o.label}</span>}
+              {o.label && <span className="absolute -top-5 left-0 rounded bg-fg px-1 text-[11px] whitespace-nowrap text-bg">{o.label}</span>}
             </button>
           ))}
           {drag && (
-            <div className="pointer-events-none absolute border-2 border-dashed border-accent bg-accent/10" style={rectStyle([Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1), Math.max(drag.x0, drag.x1), Math.max(drag.y0, drag.y1)])} />
+            <div className="pointer-events-none absolute border-2 border-dashed border-sky-600 bg-sky-500/15" style={rectStyle([Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1), Math.max(drag.x0, drag.x1), Math.max(drag.y0, drag.y1)])} />
           )}
         </div>
         {drawEnabled && <p className="mt-2 text-center text-xs text-fg-muted">{drag ? t('review.drawing') : t('review.addFigure')}</p>}

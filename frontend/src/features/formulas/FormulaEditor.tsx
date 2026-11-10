@@ -69,7 +69,7 @@ export function FormulaEditor({ value, onChange, topics, allowNoTopic = true, au
           className="min-h-0 font-mono text-xs leading-relaxed"
           spellCheck={false}
         />
-        {value.content.trim() && <FormulaContent content={value.content} className="mt-1.5 rounded-md border bg-bg-sunken/40 px-3 py-1" />}
+        {value.content.trim() && <FormulaContent content={value.content} className="mt-1.5 rounded-md border bg-bg-sunken px-3 py-1" />}
       </Field>
       <Field label={t('formulas.note')} className={cn(!compact && 'sm:col-span-2')}>
         <Input value={value.note} onChange={(e) => set('note', e.target.value)} placeholder={t('formulas.notePlaceholder')} />
@@ -99,7 +99,7 @@ export function HarvestResults({ data, onAdd, onClose }: { data: NonNullable<Ret
     }
   }
   return (
-    <div className="rounded-lg border bg-bg-sunken/30 p-3 animate-rise">
+    <div className="rounded-lg border bg-bg-sunken p-3 animate-rise">
       <p className="mb-2 text-xs font-medium text-fg-muted">{data.candidates.length ? t('formulas.candidates') : t('formulas.noCandidates')}</p>
       <ul className="space-y-2">
         {data.candidates.map((c, i) => (
@@ -140,7 +140,7 @@ export function HarvestPanel({ source, label, onAdd, subjectColor }: { source: {
           {h.pending ? t('formulas.harvesting') : label}
         </Button>
       )}
-      {h.error && <p className="text-xs text-red-600 dark:text-red-400">{h.error.message}</p>}
+      {h.error && <p className="text-xs text-negative">{h.error.message}</p>}
       {h.data && <HarvestResults data={h.data} onAdd={onAdd} onClose={h.reset} />}
     </div>
   )

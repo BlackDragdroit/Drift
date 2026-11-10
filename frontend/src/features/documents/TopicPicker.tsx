@@ -59,7 +59,7 @@ export function TopicPicker({ nodes, value, suggested = [], onChange, compact }:
                   className="flex w-full items-center justify-between rounded px-2 py-1 text-left text-xs hover:bg-bg-sunken"
                 >
                   <span className="truncate">{n.title}</span>
-                  <span className="ml-2 shrink-0 text-[10px] text-fg-subtle">{n.plan_title}</span>
+                  <span className="ml-2 shrink-0 text-[11px] text-fg-subtle">{n.plan_title}</span>
                 </button>
               </li>
             ))}

@@ -51,7 +51,7 @@ class ProgressSummary(BaseModel):
 
 class SubjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
-    color: str = Field("#6366f1", pattern=r"^#[0-9a-fA-F]{6}$")
+    color: str = Field("#0ea5e9", pattern=r"^#[0-9a-fA-F]{6}$")
     icon: str = Field("book-open", max_length=32)
     description: str = ""
 

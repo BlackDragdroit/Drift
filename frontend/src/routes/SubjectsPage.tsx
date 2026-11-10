@@ -44,15 +44,14 @@ export function SubjectsPage() {
           />
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {subjects?.map((s, i) => (
+          {subjects?.map((s) => (
             <Link
               key={s.id}
               to={`/subjects/${s.id}`}
-              className="group animate-rise rounded-xl border bg-bg-elevated p-4 shadow-card transition-[border-color,transform] hover:border-line-strong"
-              style={{ animationDelay: `${i * 30}ms` }}
+              className="group card p-4 transition-colors hover:border-line-strong"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: s.color }}>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style={{ background: `color-mix(in oklab, ${s.color} 18%, transparent)`, color: s.color }}>
                   <SubjectIcon name={s.icon} className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">

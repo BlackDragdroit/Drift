@@ -21,7 +21,7 @@ class Subject(TimestampMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     slug: Mapped[str] = mapped_column(String(120), nullable=False)
-    color: Mapped[str] = mapped_column(String(16), default="#6366f1", nullable=False)
+    color: Mapped[str] = mapped_column(String(16), default="#0ea5e9", nullable=False)
     icon: Mapped[str] = mapped_column(String(32), default="book-open", nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

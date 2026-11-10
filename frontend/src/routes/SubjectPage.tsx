@@ -54,7 +54,7 @@ export function SubjectPage() {
         }
         title={
           <span className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md text-white" style={{ background: subject.color }}>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md" style={{ background: `color-mix(in oklab, ${subject.color} 18%, transparent)`, color: subject.color }}>
               <SubjectIcon name={subject.icon} className="h-4 w-4" />
             </span>
             {subject.name}
@@ -66,7 +66,7 @@ export function SubjectPage() {
             <Button variant="outline" size="sm" onClick={() => setPromptOpen(true)}>
               <Sparkles className="h-4 w-4" /> <span className="hidden sm:inline">{t('import.generationPrompt')}</span>
             </Button>
-            <Button variant="primary" size="sm" onClick={() => setImportOpen(true)}>
+            <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
               <Upload className="h-4 w-4" /> <span className="hidden sm:inline">{t('dashboard.importPlan')}</span>
             </Button>
             <Dropdown>
@@ -113,7 +113,7 @@ export function SubjectPage() {
                 const days = p.exam_date ? daysUntil(p.exam_date) : null
                 return (
                   <li key={p.id}>
-                    <Link to={`/plans/${p.id}`} className="block rounded-xl border bg-bg-elevated p-4 shadow-card transition-colors hover:border-line-strong">
+                    <Link to={`/plans/${p.id}`} className="block card p-4 transition-colors hover:border-line-strong">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate font-medium">{p.title}</p>
@@ -123,7 +123,7 @@ export function SubjectPage() {
                           </p>
                         </div>
                         {p.exam_date && days !== null && (
-                          <Badge color={days <= 7 && days >= 0 ? '#ef4444' : subject.color}>
+                          <Badge color={days <= 7 && days >= 0 ? 'var(--negative)' : undefined}>
                             <CalendarClock className="h-3 w-3" />
                             {days >= 0 ? t('dashboard.daysLeft', { n: days }) : formatDate(p.exam_date)}
                           </Badge>
@@ -158,7 +158,7 @@ export function SubjectPage() {
             )}
           </div>
           {exercises && exercises.length > 0 ? (
-            <ul className="divide-y rounded-xl border bg-bg-elevated shadow-card">
+            <ul className="card divide-y">
               {exercises.map((e) => (
                 <ExerciseRow key={e.id} exercise={e} onOpen={() => setExerciseId(e.id)} />
               ))}

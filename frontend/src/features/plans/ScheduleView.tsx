@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 
 import { useSchedule, type ScheduleDay } from '@/api/learning'
 import type { PlanDetail, Status } from '@/api/types'
-import { StatusIcon } from '@/components/StatusControl'
+import { ReadyMark, StatusIcon } from '@/components/StatusControl'
 import { Button } from '@/components/ui/button'
 import { Badge, EmptyState, ProgressBar, Spinner } from '@/components/ui/misc'
 import { t } from '@/i18n'
@@ -52,15 +52,15 @@ export function ScheduleView({ plan, selectedId, onSelect, onSetStatus, onEditPl
   const maxMinutes = Math.max(s.needed_per_day, s.capacity_minutes, ...data.days.map((d) => d.minutes), 1)
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-3 py-4 md:px-6">
-      <section className="rounded-xl border bg-bg-elevated p-4 shadow-card">
+    <div className="mx-auto w-full max-w-3xl px-4 py-4 md:px-6">
+      <section className="card p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             {s.exam_date ? (
               <p className="flex items-center gap-2 text-sm font-semibold">
-                <CalendarClock className="h-4 w-4" style={{ color: plan.subject_color }} />
+                <CalendarClock className="h-4 w-4 text-fg-muted" />
                 {plan.exam_name || t('plan.exam')} · {formatDate(s.exam_date, { weekday: 'short', day: 'numeric', month: 'short' })}
-                <Badge color={s.days_left !== null && s.days_left <= 7 ? '#ef4444' : plan.subject_color}>{t('schedule.daysLeft', { n: s.days_left ?? 0 })}</Badge>
+                <Badge color={s.days_left !== null && s.days_left <= 7 ? 'var(--negative)' : undefined}>{t('schedule.daysLeft', { n: s.days_left ?? 0 })}</Badge>
               </p>
             ) : (
               <p className="text-sm font-semibold text-fg-muted">{t('schedule.noExam')}</p>
@@ -76,16 +76,16 @@ export function ScheduleView({ plan, selectedId, onSelect, onSetStatus, onEditPl
         </div>
 
         {s.remaining_nodes === 0 ? (
-          <p className="mt-3 flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
+          <p className="mt-3 flex items-center gap-2 text-sm text-positive">
             <CheckCircle2 className="h-4 w-4" /> {t('schedule.allDone')}
           </p>
         ) : (
           <>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Meter label={t('schedule.perDay', { time: formatMinutes(s.needed_per_day) })} value={s.needed_per_day} max={maxMinutes} color={s.behind ? '#ef4444' : plan.subject_color} />
+              <Meter label={t('schedule.perDay', { time: formatMinutes(s.needed_per_day) })} value={s.needed_per_day} max={maxMinutes} color={s.behind ? 'var(--negative)' : plan.subject_color} />
               <Meter label={t('schedule.capacity', { time: formatMinutes(s.capacity_minutes) })} value={s.capacity_minutes} max={maxMinutes} color="var(--fg-subtle)" />
             </div>
-            <p className={cn('mt-3 flex items-start gap-2 text-sm', s.behind ? 'text-red-600 dark:text-red-400' : 'text-fg-muted')}>
+            <p className={cn('mt-3 flex items-start gap-2 text-sm', s.behind ? 'text-negative' : 'text-fg-muted')}>
               {s.behind ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> : <Clock className="mt-0.5 h-4 w-4 shrink-0" />}
               <span>
                 {s.behind
@@ -105,17 +105,17 @@ export function ScheduleView({ plan, selectedId, onSelect, onSetStatus, onEditPl
 
       {groups.map((g) => (
         <section key={g.key} className="mt-6">
-          <h2 className="mb-2 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{g.label}</h2>
+          <h2 className="mb-2 label">{g.label}</h2>
           <div className="space-y-3">
             {g.days.map((d) => (
-              <div key={d.date} className={cn('overflow-hidden rounded-xl border bg-bg-elevated shadow-card', d.date === todayIso && 'border-accent/60')}>
-                <div className="flex items-center justify-between border-b bg-bg-sunken/40 px-3 py-1.5 text-xs">
-                  <span className={cn('font-medium', d.date === todayIso && 'text-accent')}>{formatDate(d.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span>
+              <div key={d.date} className={cn('card overflow-hidden', d.date === todayIso && 'border-accent/60')}>
+                <div className="flex items-center justify-between border-b px-3 py-2 text-xs">
+                  <span className={cn('font-medium', d.date === todayIso ? 'text-fg' : 'text-fg-muted')}>{formatDate(d.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span>
                   <span className="text-fg-muted tabular-nums">{formatMinutes(d.minutes)}</span>
                 </div>
                 <ul>
                   {d.nodes.map((n) => (
-                    <li key={n.node_id} className={cn('flex items-center gap-2 border-b pr-3 last:border-b-0 hover:bg-bg-sunken/60', selectedId === n.node_id && 'bg-accent/5')}>
+                    <li key={n.node_id} className={cn('flex items-center gap-2 border-b pr-3 last:border-b-0 hover:bg-bg-sunken', selectedId === n.node_id && 'bg-bg-sunken')}>
                       <button
                         className="flex h-10 w-10 shrink-0 items-center justify-center transition-transform hover:scale-110"
                         onClick={() => onSetStatus(n.node_id, nextStatus(n.status))}
@@ -130,11 +130,9 @@ export function ScheduleView({ plan, selectedId, onSelect, onSetStatus, onEditPl
                           {n.part && n.parts && <span className="ml-1.5 text-xs text-fg-subtle">{n.part}/{n.parts}</span>}
                         </span>
                         {n.ready && n.status === 'not_started' && (
-                          <span className="hidden shrink-0 rounded-full px-1.5 py-px text-[9.5px] font-semibold tracking-wide uppercase sm:inline" style={{ color: plan.subject_color, background: `color-mix(in oklab, ${plan.subject_color} 12%, transparent)` }}>
-                            {t('status.ready')}
-                          </span>
+                          <ReadyMark className="hidden sm:inline-flex" />
                         )}
-                        <span className="ml-auto shrink-0 text-[11px] text-fg-subtle tabular-nums">{formatMinutes(n.minutes)}</span>
+                        <span className="ml-auto shrink-0 text-xs text-fg-subtle">{formatMinutes(n.minutes)}</span>
                       </button>
                     </li>
                   ))}

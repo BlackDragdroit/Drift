@@ -1,7 +1,7 @@
 /** All UI strings live here so a second language (e.g. `de.ts`) can be added later. */
 export const en = {
   app: { name: 'Drift', tagline: 'Your plans, your pace.' },
-  nav: { home: 'Home', subjects: 'Subjects', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
+  nav: { home: 'Home', subjects: 'Subjects', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System', main: 'Main' },
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', close: 'Close', back: 'Back', create: 'Create',
     loading: 'Loading…', error: 'Something went wrong.', retry: 'Retry', copy: 'Copy', copied: 'Copied!', search: 'Search',
@@ -9,7 +9,7 @@ export const en = {
     saved: 'Saved', unsaved: 'Unsaved changes', open: 'Open', more: 'More', all: 'All', yes: 'Yes', no: 'No',
   },
   login: { title: 'Welcome back', subtitle: 'Enter your password to continue.', password: 'Password', submit: 'Log in', wrong: 'Wrong password.', tooMany: 'Too many attempts. Wait a minute.' },
-  status: { not_started: 'Not started', in_progress: 'In progress', understood: 'Understood', mastered: 'Mastered', ready: 'Ready to learn', blocked: 'Blocked by' },
+  status: { not_started: 'Not started', in_progress: 'In progress', understood: 'Understood', mastered: 'Mastered', ready: 'Ready to learn', readyShort: 'Ready', blocked: 'Blocked by' },
   dashboard: {
     title: 'Today', empty: 'No subjects yet.', emptyHint: 'Create a subject and import your first learning plan.',
     readyToLearn: 'Ready to learn next', nothingReady: 'Nothing is unblocked right now — finish what is in progress.',
@@ -26,7 +26,7 @@ export const en = {
     export: 'Export JSON', exportWithProgress: 'With my progress & notes', exportClean: 'Clean (for sharing)', reimport: 'Update from file', delete: 'Delete plan',
     progress: '{done} of {total} done', readyCount: '{n} ready', remaining: '{time} remaining', edit: 'Edit plan', title: 'Title',
     capacity: 'Daily study capacity', focus: 'Focus', showAll: 'Show all', direction: 'Direction', collapseAll: 'Collapse all', expandAll: 'Expand all',
-    fit: 'Fit view', legend: 'Legend', hierarchyEdge: 'Hierarchy', requiredEdge: 'Required prerequisite', recommendedEdge: 'Recommended',
+    fit: 'Fit view', legend: 'Legend', hierarchyEdge: 'Hierarchy', requiredEdge: 'Required prerequisite', recommendedEdge: 'Recommended', satisfiedEdge: 'Prerequisite done',
     onlyUnfinished: 'Hide finished', noNodes: 'This plan has no topics.',
   },
   node: {
@@ -116,10 +116,10 @@ export const en = {
   dashboard2: {
     dueToday: 'Due today', streak: 'Streak', days: '{n} days', day: '1 day', bestStreak: 'best {n}', minutesToday: 'today', weakSpots: 'Weak spots', weakHint: 'Topics with the most failed exercises recently.',
     retry: 'Retry these exercises', noWeak: 'No weak spots — keep logging attempts and this fills in.', quickPractice: 'Quick exam mix', continueSession: 'Session running',
-    behind: 'behind', needPerDay: '{time}/day',
+    behind: 'behind', needPerDay: '{time}/day', weakCount: '{failed} of {n} failed',
   },
   cards: {
-    title: 'Flashcards', review: 'Review', due: '{n} due', new: '{n} new', total: '{n} cards', nothingDue: 'Nothing due right now.', nothingDueHint: 'Cards come back when FSRS thinks you are about to forget them.',
+    title: 'Flashcards', short: 'Cards', review: 'Review', due: '{n} due', new: '{n} new', total: '{n} cards', nothingDue: 'Nothing due right now.', nothingDueHint: 'Cards come back when FSRS thinks you are about to forget them.',
     showAnswer: 'Show answer', again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy', done: 'All done for now', reviewed: '{n} reviewed', keys: 'Space flips · 1–4 rate',
     add: 'Add card', front: 'Front', back: 'Back', generate: 'Generate cards', generating: 'Generating…', generated: '{n} cards generated', count: 'How many', edit: 'Edit card', delete: 'Delete card',
     reviewNode: 'Review this topic', reviewAll: 'Review all due', retrievability: 'recall {p}%', source: { plan: 'from plan', manual: 'yours', generated: 'AI' },

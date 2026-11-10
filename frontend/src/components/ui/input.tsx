@@ -2,8 +2,9 @@ import { forwardRef, type InputHTMLAttributes, type LabelHTMLAttributes, type Se
 
 import { cn } from '@/lib/utils'
 
+// Fields keep a visible 1px control edge on every surface; focus is the ink edge plus a soft ring.
 const base =
-  'w-full rounded-md border border-line bg-bg-elevated px-3 text-sm text-fg placeholder:text-fg-subtle transition-colors focus:border-accent focus:outline-none disabled:opacity-50'
+  'w-full rounded-md border border-line-strong bg-bg-field px-3 text-sm text-fg placeholder:text-fg-subtle transition-[border-color,box-shadow] hover:border-fg-subtle focus:border-fg focus:ring-[3px] focus:ring-fg/10 focus:outline-none disabled:opacity-50'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn(base, 'h-9', className)} {...props} />
@@ -24,12 +25,12 @@ Select.displayName = 'Select'
 
 const selectArrow = {
   backgroundImage:
-    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238c919c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
+    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a857e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
   backgroundPosition: 'right 0.65rem center',
 }
 
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn('mb-1.5 block text-xs font-medium tracking-wide text-fg-muted uppercase', className)} {...props} />
+  return <label className={cn('label mb-1.5 block', className)} {...props} />
 }
 
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {

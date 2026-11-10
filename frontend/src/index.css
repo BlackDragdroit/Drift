@@ -1,16 +1,28 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/inter/wght-italic.css';
 @import 'katex/dist/katex.min.css';
 @import '@xyflow/react/dist/style.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Drift's look in one place (rules: "Design" in AGENTS.md, reasons: docs/decisions.md).
+ * The chrome holds no hue: ink on warm neutrals, the primary control is primary by inversion.
+ * Colour is reserved for the learner's own data: topic status (the three hues of the logo),
+ * subject colours, and results. Surfaces are separated by a lightness step, not by lines or shadows.
+ */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 
   --color-bg: var(--bg);
   --color-bg-elevated: var(--bg-elevated);
   --color-bg-sunken: var(--bg-sunken);
+  --color-bg-raised: var(--bg-raised);
+  --color-bg-field: var(--bg-field);
+  --color-bg-pop: var(--bg-pop);
+  --color-bg-active: var(--bg-active);
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
@@ -19,22 +31,27 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
 
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+
   --color-status-none: var(--status-none);
   --color-status-progress: var(--status-progress);
   --color-status-understood: var(--status-understood);
   --color-status-mastered: var(--status-mastered);
-  --color-ready: var(--ready);
 
+  /* Soft system: 16px cards, 12px nested panels, 10px fields; buttons and chips are pills. */
   --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px -8px rgb(0 0 0 / 0.1);
-  --shadow-pop: 0 2px 6px rgb(0 0 0 / 0.08), 0 16px 40px -16px rgb(0 0 0 / 0.25);
+  /* Nothing at rest casts a shadow; only what floats (menus, dialogs, the timer) does. */
+  --shadow-card: 0 0 #0000;
+  --shadow-pop: var(--pop-shadow);
 
-  --animate-fade-in: fade-in 180ms ease-out both;
-  --animate-rise: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+  --animate-fade-in: fade-in 160ms ease-out both;
+  --animate-rise: rise 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -44,51 +61,73 @@
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ready) 55%, transparent); }
-    70% { box-shadow: 0 0 0 10px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
-  }
 }
 
 :root {
-  --bg: #f7f7f5;
+  /* Light: white sheets on a warm stone ground. */
+  --bg: #f4f3f1;
   --bg-elevated: #ffffff;
-  --bg-sunken: #efefeb;
-  --fg: #16181d;
-  --fg-muted: #5b606b;
-  --fg-subtle: #8c919c;
-  --line: #e4e4df;
-  --line-strong: #cfcfc8;
-  --accent: #4f46e5;
+  --bg-sunken: #ecebe7;
+  --bg-raised: #e2e0db;
+  --bg-field: #ffffff;
+  --bg-pop: #ffffff;
+  --bg-active: #ffffff;
+  --bg-node: #ffffff;
+  --fg: #141312;
+  --fg-muted: #5b5852;
+  --fg-subtle: #65615a;
+  --line: #e6e4df;
+  --line-strong: #cfccc5;
+  --card-edge: var(--line);
+  --accent: #141312;
   --accent-fg: #ffffff;
 
-  --status-none: #a1a1aa;
-  --status-progress: #f59e0b;
-  --status-understood: #0ea5e9;
-  --status-mastered: #10b981;
-  --ready: #8b5cf6;
+  --positive: #1b7046;
+  --negative: #c4242a;
+  --warning: #a35a00;
+  --info: #0a6fb8;
+
+  --status-none: #8f8b84;
+  --status-progress: #c48300;
+  --status-understood: #0b84d8;
+  --status-mastered: #0f9d6b;
+
+  --pop-shadow: 0 2px 6px rgb(20 19 18 / 0.08), 0 16px 40px -16px rgb(20 19 18 / 0.22);
 
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0f1115;
-  --bg-elevated: #171a20;
-  --bg-sunken: #0b0d10;
-  --fg: #e8e8e3;
-  --fg-muted: #a3a7b0;
-  --fg-subtle: #6b7079;
-  --line: #262a32;
-  --line-strong: #363b45;
-  --accent: #818cf8;
-  --accent-fg: #0f1115;
+  /* Dark: a warm near-black; each layer is one lightness step above the one it sits on. */
+  --bg: #0e0d0c;
+  --bg-elevated: #181716;
+  --bg-sunken: #22201e;
+  --bg-raised: #2d2a27;
+  --bg-field: #ffffff0a;
+  --bg-pop: #22201e;
+  --bg-active: #38342f;
+  --bg-node: #22201e;
+  --fg: #f5f4f2;
+  --fg-muted: #b9b5ae;
+  --fg-subtle: #97928b;
+  --line: #2a2725;
+  --line-strong: #4a4541;
+  --card-edge: transparent;
+  --accent: #f5f4f2;
+  --accent-fg: #0e0d0c;
 
-  --status-none: #71717a;
-  --status-progress: #fbbf24;
-  --status-understood: #38bdf8;
-  --status-mastered: #34d399;
-  --ready: #a78bfa;
+  --positive: #3ddc97;
+  --negative: #f26d75;
+  --warning: #f5b942;
+  --info: #4cc3ff;
+
+  /* The three hues of the mark: in progress, understood, mastered. */
+  --status-none: #7c7873;
+  --status-progress: #f5b942;
+  --status-understood: #4cc3ff;
+  --status-mastered: #3ddc97;
+
+  --pop-shadow: 0 2px 8px rgb(0 0 0 / 0.5), 0 20px 48px -16px rgb(0 0 0 / 0.7);
 
   color-scheme: dark;
 }
@@ -100,30 +139,54 @@
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--line-strong) transparent;
   }
   body {
     @apply bg-bg text-fg font-sans antialiased;
-    font-feature-settings: 'cv11', 'ss01', 'tnum';
+    font-variant-numeric: tabular-nums;
     overscroll-behavior-y: none;
   }
   ::selection {
-    background: color-mix(in oklab, var(--accent) 25%, transparent);
+    background: color-mix(in oklab, var(--status-understood) 32%, transparent);
   }
   button, [role='button'] {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--fg);
     outline-offset: 2px;
   }
   input, textarea, select {
     font: inherit;
   }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
 }
 
 @layer components {
+  /* A resting surface: a white sheet with a hairline edge in light, a lighter step with no edge in dark. */
+  .card {
+    border-radius: var(--radius-xl);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--card-edge);
+  }
+  /* A panel nested inside a surface. */
+  .well {
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-sunken);
+  }
+  /* The small grey label above a block or a field: sentence case, never tracked capitals. */
+  .label {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+
   .prose-md {
     @apply text-[0.95rem] leading-relaxed text-fg;
+    text-wrap: pretty;
   }
   .prose-md > :first-child { margin-top: 0; }
   .prose-md > :last-child { margin-bottom: 0; }
@@ -136,7 +199,7 @@
   .prose-md ol { @apply my-2 list-decimal pl-5; }
   .prose-md li { @apply my-0.5; }
   .prose-md li > p { @apply my-0; }
-  .prose-md a { @apply text-accent underline underline-offset-2; }
+  .prose-md a { @apply text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg; }
   .prose-md code { @apply rounded bg-bg-sunken px-1 py-0.5 font-mono text-[0.85em]; }
   .prose-md pre { @apply my-2 overflow-x-auto rounded-md bg-bg-sunken p-3 text-[0.85em]; }
   .prose-md pre code { @apply bg-transparent p-0; }
@@ -146,6 +209,7 @@
   .prose-md hr { @apply my-4; }
   .prose-md .katex-display { @apply my-3 overflow-x-auto overflow-y-hidden py-1; }
   .prose-md .katex { font-size: 1.05em; }
+  .katex-mathml math { font-family: inherit; }
 
   .scrollbar-thin {
     scrollbar-width: thin;
@@ -159,36 +223,71 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media print {
   @page {
     margin: 14mm;
   }
+  /* Paper is white: print with light tokens whatever theme is on screen. */
+  :root,
+  .dark {
+    --bg: #ffffff;
+    --bg-elevated: #ffffff;
+    --bg-sunken: #f4f3f1;
+    --bg-raised: #ecebe7;
+    --bg-field: #ffffff;
+    --bg-pop: #ffffff;
+    --bg-active: #ffffff;
+    --bg-node: #ffffff;
+    --fg: #000000;
+    --fg-muted: #3d3b37;
+    --fg-subtle: #5b5852;
+    --line: #d9d7d2;
+    --line-strong: #bdbab3;
+    --card-edge: transparent;
+    --accent: #000000;
+    --accent-fg: #ffffff;
+    --positive: #1b7046;
+    --negative: #c4242a;
+    --warning: #a35a00;
+    --info: #0a6fb8;
+    --status-none: #8f8b84;
+    --status-progress: #c48300;
+    --status-understood: #0b84d8;
+    --status-mastered: #0f9d6b;
+    color-scheme: light;
+  }
   body {
     background: #fff;
-    color: #000;
-  }
-  .formula-sheet .katex {
     color: #000;
   }
 }
 
 /* React Flow theming */
 .react-flow {
-  --xy-background-color: var(--bg-sunken);
+  --xy-background-color: var(--bg);
   --xy-edge-stroke-default: var(--line-strong);
   --xy-edge-stroke-width-default: 1.5;
   --xy-controls-button-background-color-default: var(--bg-elevated);
-  --xy-controls-button-background-color-hover-default: var(--bg);
+  --xy-controls-button-background-color-hover-default: var(--bg-sunken);
   --xy-controls-button-color-default: var(--fg-muted);
   --xy-controls-button-border-color-default: var(--line);
   --xy-minimap-background-color-default: var(--bg-elevated);
-  --xy-minimap-mask-background-color-default: color-mix(in oklab, var(--bg-sunken) 70%, transparent);
+  --xy-minimap-mask-background-color-default: color-mix(in oklab, var(--bg) 70%, transparent);
   --xy-attribution-background-color-default: transparent;
 }
 .react-flow__attribution { display: none; }
 .react-flow__node { font-family: inherit; }
 .react-flow__handle { opacity: 0; pointer-events: none; }
-.react-flow__edge.selected .react-flow__edge-path { stroke: var(--accent); }
-.react-flow__controls { box-shadow: var(--shadow-card); border-radius: 0.625rem; overflow: hidden; }
+.react-flow__edge.selected .react-flow__edge-path { stroke: var(--fg); }
+.react-flow__controls { box-shadow: none; border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
 .react-flow__controls-button { border-bottom: 1px solid var(--line); }
 .react-flow__controls-button svg { fill: currentColor; }

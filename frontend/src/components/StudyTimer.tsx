@@ -118,7 +118,7 @@ export function StudyTimerPill() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       className={cn(
-        'fixed z-[60] flex items-center gap-2 rounded-full border bg-bg-elevated/95 shadow-pop backdrop-blur select-none',
+        'fixed z-[60] flex items-center gap-2 rounded-full border border-line-strong bg-bg-pop shadow-pop select-none',
         'cursor-grab active:cursor-grabbing touch-none',
         collapsed ? 'py-1.5 pr-3 pl-2.5' : 'py-1.5 pr-1.5 pl-2',
         pos ? 'animate-fade-in' : 'invisible',
@@ -127,16 +127,16 @@ export function StudyTimerPill() {
       title={collapsed ? t('timer.studyingNode', { title: session.node_title ?? '' }) : undefined}
     >
       <span className="relative flex h-2 w-2 shrink-0">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-positive opacity-60" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-positive" />
       </span>
       {collapsed ? (
-        <span className="font-mono text-xs tabular-nums">{formatElapsed(elapsed)}</span>
+        <span className="text-xs font-medium">{formatElapsed(elapsed)}</span>
       ) : (
         <>
           <GripVertical className="h-3.5 w-3.5 text-fg-subtle" />
           <Timer className="h-3.5 w-3.5 text-fg-muted" />
-          <span className="font-mono text-sm tabular-nums">{formatElapsed(elapsed)}</span>
+          <span className="text-sm font-medium">{formatElapsed(elapsed)}</span>
           {session.node_title && <span className="hidden max-w-[180px] truncate text-xs text-fg-muted sm:inline">{session.node_title}</span>}
           <Button size="sm" variant="secondary" className="h-7 rounded-full px-2.5" onClick={onStop} disabled={stop.isPending}>
             <Square className="h-3 w-3 fill-current" /> {t('timer.stop')}

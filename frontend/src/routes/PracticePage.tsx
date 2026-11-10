@@ -10,13 +10,13 @@ import { PageHeader } from '@/components/layout/AppShell'
 import { Markdown } from '@/components/Markdown'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Select } from '@/components/ui/input'
-import { Badge, Checkbox, Kbd, ProgressBar, Spinner } from '@/components/ui/misc'
+import { Badge, Checkbox, Difficulty, Kbd, ProgressBar, Spinner } from '@/components/ui/misc'
 import { TopicPicker } from '@/features/documents/TopicPicker'
 import { AnswerBox } from '@/features/exercises/AnswerBox'
 import { FormulaQuickAdd } from '@/features/formulas/FormulaQuickAdd'
 import { RESULT_COLOR } from '@/features/exercises/ExerciseRow'
 import { t } from '@/i18n'
-import { cn, difficultyDots } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 
 type Phase = 'setup' | 'session' | 'summary'
 type Outcome = AttemptResult | 'skipped'
@@ -118,9 +118,9 @@ export function PracticePage() {
 
   return (
     <>
-      <PageHeader title={t('practice.setupTitle')} />
+      <PageHeader title={t('practice.setupTitle')} width="max-w-2xl" />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 md:px-6">
-        <div className="space-y-5 rounded-xl border bg-bg-elevated p-5 shadow-card">
+        <div className="space-y-5 card p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('practice.subject')}>
               <Select value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setNodeIds([]) }}>
@@ -160,7 +160,7 @@ export function PracticePage() {
           </div>
           <Checkbox checked={unsolved} onCheckedChange={setUnsolved} label={t('practice.unsolvedOnly')} />
           <div className="flex items-center justify-between gap-3 border-t pt-4">
-            <span className={cn('text-sm', available === 0 ? 'text-red-600 dark:text-red-400' : 'text-fg-muted')}>
+            <span className={cn('text-sm', available === 0 ? 'text-negative' : 'text-fg-muted')}>
               {available === null ? '…' : available === 0 ? t('practice.none') : t('practice.available', { n: available })}
             </span>
             <Button variant="primary" size="lg" onClick={start} disabled={loading || !available}>
@@ -168,7 +168,7 @@ export function PracticePage() {
             </Button>
           </div>
         </div>
-        <p className="mt-3 text-center text-xs text-fg-subtle">{t('practice.shortcuts')}</p>
+        <p className="mt-3 hidden text-center text-xs text-fg-subtle md:block">{t('practice.shortcuts')}</p>
       </main>
     </>
   )
@@ -250,14 +250,14 @@ function Session({ queue, index, outcomes, onOutcome, onAnswered, onIndex, onFin
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b bg-bg/85 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b bg-bg">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5">
           <Button variant="ghost" size="icon-sm" onClick={onQuit} aria-label={t('common.back')}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <span className="text-sm font-medium tabular-nums">{t('practice.progress', { i: index + 1, n: queue.length })}</span>
           <ProgressBar value={(100 * (index + (outcome ? 1 : 0))) / queue.length} className="flex-1" />
-          <span className="inline-flex items-center gap-1 font-mono text-sm text-fg-muted tabular-nums">
+          <span className="inline-flex items-center gap-1 text-sm text-fg-muted">
             <Timer className="h-3.5 w-3.5" /> {mm}:{ss}
           </span>
         </div>
@@ -269,12 +269,12 @@ function Session({ queue, index, outcomes, onOutcome, onAnswered, onIndex, onFin
           <article className="space-y-5 animate-rise" key={exercise.id}>
             <header>
               <h1 className="text-lg font-semibold tracking-tight">
-                {exercise.number && <span className="mr-2 font-mono text-fg-muted">{exercise.number}</span>}
+                {exercise.number && <span className="mr-2 font-normal text-fg-muted">{exercise.number}</span>}
                 {exercise.title}
               </h1>
-              <p className="mt-1 flex flex-wrap gap-1.5 text-xs text-fg-muted">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-fg-muted">
                 {exercise.source_label && <span>{exercise.source_label}</span>}
-                {exercise.difficulty && <Badge>{difficultyDots(exercise.difficulty)}</Badge>}
+                <Difficulty value={exercise.difficulty} />
                 {exercise.node_keys.map((k) => <Badge key={k} className="font-mono">{k}</Badge>)}
               </p>
             </header>
@@ -289,7 +289,7 @@ function Session({ queue, index, outcomes, onOutcome, onAnswered, onIndex, onFin
             />
             <FormulaQuickAdd exercise={exercise} open={formulaOpen} onOpenChange={setFormulaOpen} />
 
-            <section className="rounded-xl border bg-bg-sunken/40 p-4">
+            <section className="card p-4">
               {outcome ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 text-sm font-medium">
@@ -338,14 +338,14 @@ function ExerciseContent({ exercise, hintsShown, onHint, showSolution, onToggleS
       {exercise.parts.length > 0 && (
         <ol className="space-y-3">
           {exercise.parts.map((p) => (
-            <li key={p.id} className="rounded-lg border p-3">
+            <li key={p.id} className="card rounded-lg p-3">
               <div className="flex gap-2.5">
-                <span className="mt-0.5 font-mono text-sm font-semibold text-fg-muted">{p.label})</span>
+                <span className="mt-0.5 text-sm font-semibold text-fg-muted">{p.label})</span>
                 <div className="min-w-0 flex-1 space-y-2">
                   <Markdown>{p.statement}</Markdown>
                   {figureFor(p.id).map((f) => <img key={f.id} src={f.url} alt={f.caption} className="max-h-72 rounded-md border bg-white object-contain" />)}
                   {showSolution && p.solution && (
-                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2 text-sm"><Markdown>{p.solution}</Markdown></div>
+                    <div className="rounded-md bg-positive/10 p-2 text-sm"><Markdown>{p.solution}</Markdown></div>
                   )}
                 </div>
               </div>
@@ -372,13 +372,13 @@ function ExerciseContent({ exercise, hintsShown, onHint, showSolution, onToggleS
         )}
       </div>
       {exercise.hints.slice(0, hintsShown).map((h, i) => (
-        <div key={i} className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm animate-rise">
-          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+        <div key={i} className="flex gap-2 rounded-lg bg-warning/10 p-3 text-sm animate-rise">
+          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           <Markdown>{h}</Markdown>
         </div>
       ))}
       {showSolution && exercise.solution && (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 animate-rise">
+        <div className="rounded-lg bg-positive/10 p-3 animate-rise">
           <Markdown>{exercise.solution}</Markdown>
         </div>
       )}
@@ -394,22 +394,22 @@ function Summary({ queue, outcomes, answered, seconds, onAgain, onBack }: { queu
   const mins = Math.floor(seconds / 60)
   return (
     <>
-      <PageHeader title={t('practice.summary')} />
+      <PageHeader title={t('practice.summary')} width="max-w-xl" />
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8">
-        <div className="rounded-xl border bg-bg-elevated p-6 text-center shadow-card">
+        <div className="card p-6 text-center">
           <Flag className="mx-auto h-8 w-8 text-accent" />
           <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
             {counts.solved}<span className="text-base font-normal text-fg-muted"> / {queue.length} {t('practice.solved').toLowerCase()}</span>
           </p>
-          <div className="mx-auto mt-4 flex h-2.5 max-w-sm overflow-hidden rounded-full bg-line">
+          <div className="mx-auto mt-4 flex h-2.5 max-w-sm overflow-hidden rounded-full bg-bg-raised">
             {(['solved', 'partial', 'failed'] as const).map((k) => (
               <div key={k} style={{ width: `${(100 * counts[k]) / queue.length}%`, background: RESULT_COLOR[k] }} />
             ))}
           </div>
           <dl className="mt-5 grid grid-cols-4 gap-2 text-sm">
             {(['solved', 'partial', 'failed', 'skipped'] as const).map((k) => (
-              <div key={k} className="rounded-lg bg-bg-sunken/60 p-2">
-                <dt className="text-[11px] text-fg-muted uppercase">{t(`practice.${k}`)}</dt>
+              <div key={k} className="rounded-lg bg-bg-sunken p-2">
+                <dt className="text-xs text-fg-muted">{t(`practice.${k}`)}</dt>
                 <dd className="text-lg font-semibold tabular-nums">{counts[k]}</dd>
               </div>
             ))}
@@ -433,7 +433,7 @@ function Summary({ queue, outcomes, answered, seconds, onAgain, onBack }: { queu
           </div>
         </div>
         <p className="mt-4 text-center">
-          <Link to="/" className="text-sm text-accent hover:underline">{t('nav.home')}</Link>
+          <Link to="/" className="text-sm text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg">{t('nav.home')}</Link>
         </p>
       </main>
     </>

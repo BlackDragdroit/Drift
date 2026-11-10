@@ -74,7 +74,7 @@ function drawFrame(canvas: HTMLCanvasElement, elapsed: number, title: string) {
   const { width: w, height: h } = canvas
   ctx.fillStyle = cssVar('--bg-elevated') || '#171a20'
   ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = '#10b981'
+  ctx.fillStyle = cssVar('--positive') || '#3ddc97'
   ctx.beginPath()
   ctx.arc(34, 38, 8, 0, Math.PI * 2)
   ctx.fill()
@@ -222,14 +222,14 @@ function PopoutContent({ elapsed, title, onStop }: { elapsed: number; title: str
   return (
     <div className="flex h-screen items-center gap-2.5 overflow-hidden bg-bg-elevated px-3 text-fg select-none">
       <span className="relative flex h-2 w-2 shrink-0">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-positive opacity-60" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-positive" />
       </span>
-      <span className="font-mono text-[15px] font-semibold tracking-tight tabular-nums">{formatElapsed(elapsed)}</span>
+      <span className="text-[15px] font-semibold tracking-tight tabular-nums">{formatElapsed(elapsed)}</span>
       <span className="min-w-0 flex-1 truncate text-xs text-fg-muted" title={title}>{title || t('timer.running')}</span>
       <button
         onClick={onStop}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg-sunken text-fg-muted transition-colors hover:bg-red-500/15 hover:text-red-500"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg-sunken text-fg-muted transition-colors hover:bg-negative/15 hover:text-negative"
         aria-label={t('timer.stop')}
         title={t('timer.stop')}
       >

@@ -9,10 +9,10 @@ import { Markdown } from '@/components/Markdown'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/input'
-import { Badge, Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger, Spinner } from '@/components/ui/misc'
+import { Badge, Difficulty, Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger, Spinner } from '@/components/ui/misc'
 import { FormulaQuickAdd } from '@/features/formulas/FormulaQuickAdd'
 import { t } from '@/i18n'
-import { cn, difficultyDots, formatDate } from '@/lib/utils'
+import { cn, formatDate } from '@/lib/utils'
 
 import { AnswerBox } from './AnswerBox'
 import { ExerciseEditDialog } from './ExerciseEditDialog'
@@ -47,7 +47,7 @@ export function ExerciseDialog({ exerciseId, onClose }: { exerciseId: number | n
         ) : (
           <>
             {similar.isPending && <p className="mb-2 flex items-center gap-2 text-xs text-fg-muted"><Spinner /> {t('similar.generating')}</p>}
-            <div className="-mt-1 mb-3 flex items-center gap-1">
+            <div className="mb-3 flex items-center gap-1.5">
               {exercise.document_id && exercise.page_from && (
                 <Button size="sm" variant="outline" onClick={() => setSourceOpen(true)}>
                   <FileText className="h-3.5 w-3.5" /> {t('exercise.showSource')}
@@ -141,7 +141,7 @@ function ExerciseBody({ exercise }: { exercise: Exercise }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-1.5">
-        {exercise.difficulty && <Badge>{t('exercise.difficulty')} {difficultyDots(exercise.difficulty)}</Badge>}
+        {exercise.difficulty && <Badge>{t('exercise.difficulty')} <Difficulty value={exercise.difficulty} /></Badge>}
         {exercise.node_keys.map((k) => (
           <Badge key={k} className="font-mono">{k}</Badge>
         ))}
@@ -155,9 +155,9 @@ function ExerciseBody({ exercise }: { exercise: Exercise }) {
       {exercise.parts.length > 0 && (
         <ol className="space-y-3">
           {exercise.parts.map((p) => (
-            <li key={p.id} className="rounded-lg border p-3">
+            <li key={p.id} className="well p-3">
               <div className="flex gap-2.5">
-                <span className="mt-0.5 font-mono text-sm font-semibold text-fg-muted">{p.label})</span>
+                <span className="mt-0.5 text-sm font-semibold text-fg-muted">{p.label})</span>
                 <div className="min-w-0 flex-1 space-y-2">
                   <Markdown>{p.statement}</Markdown>
                   {figureFor(p.id).map((f) => (
@@ -177,8 +177,8 @@ function ExerciseBody({ exercise }: { exercise: Exercise }) {
       {exercise.hints.length > 0 && (
         <div className="space-y-2">
           {exercise.hints.slice(0, hintsShown).map((h, i) => (
-            <div key={i} className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
-              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <div key={i} className="flex gap-2 rounded-lg bg-warning/10 p-3 text-sm">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <Markdown>{h}</Markdown>
             </div>
           ))}
@@ -197,15 +197,15 @@ function ExerciseBody({ exercise }: { exercise: Exercise }) {
             {showSolution ? t('exercise.hideSolution') : t('exercise.solution')}
           </Button>
           {showSolution && (
-            <div className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
+            <div className="mt-2 rounded-lg bg-positive/10 p-3">
               <Markdown>{exercise.solution}</Markdown>
             </div>
           )}
         </div>
       )}
 
-      <section className="rounded-xl border bg-bg-sunken/40 p-3.5">
-        <p className="mb-2 text-xs font-medium tracking-wide text-fg-muted uppercase">{t('exercise.logAttempt')}</p>
+      <section className="well p-3.5">
+        <p className="mb-2 label">{t('exercise.logAttempt')}</p>
         <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('exercise.attemptNotes')} rows={2} className="mb-2.5 bg-bg-elevated" />
         <div className="grid grid-cols-3 gap-2">
           {(['solved', 'partial', 'failed'] as AttemptResult[]).map((r) => (
@@ -218,7 +218,7 @@ function ExerciseBody({ exercise }: { exercise: Exercise }) {
       </section>
 
       <section>
-        <p className="mb-2 text-xs font-medium tracking-wide text-fg-muted uppercase">{t('exercise.attempts')}</p>
+        <p className="mb-2 label">{t('exercise.attempts')}</p>
         {exercise.attempts.length === 0 ? (
           <p className="text-sm text-fg-subtle">{t('exercise.noAttempts')}</p>
         ) : (
@@ -256,13 +256,13 @@ function HintList({ hints }: { hints: string[] }) {
   return (
     <div className="space-y-1.5">
       {hints.slice(0, shown).map((h, i) => (
-        <div key={i} className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-2 text-sm">
-          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+        <div key={i} className="flex gap-2 rounded-md bg-warning/10 p-2 text-sm">
+          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
           <Markdown>{h}</Markdown>
         </div>
       ))}
       {shown < hints.length && (
-        <button className="text-xs font-medium text-amber-600 hover:underline dark:text-amber-400" onClick={() => setShown(shown + 1)}>
+        <button className="text-xs font-medium text-warning hover:underline" onClick={() => setShown(shown + 1)}>
           {t('exercise.hint')} ({shown + 1}/{hints.length})
         </button>
       )}
@@ -278,7 +278,7 @@ function AttemptAnswer({ answer }: { answer: string }) {
         {open ? '▾' : '▸'} {t('exercise.yourAnswer')}
       </button>
       {open && (
-        <div className="mt-1 rounded-md border bg-bg-sunken/40 px-2.5 py-1.5 text-sm">
+        <div className="mt-1 rounded-md border bg-bg-sunken px-2.5 py-1.5 text-sm">
           <Markdown>{answer}</Markdown>
         </div>
       )}
@@ -290,11 +290,11 @@ function Solution({ text, onReveal }: { text: string; onReveal?: () => void }) {
   const [open, setOpen] = useState(false)
   return (
     <div>
-      <button className={cn('text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400')} onClick={() => { if (!open) onReveal?.(); setOpen(!open) }}>
+      <button className={cn('text-xs font-medium text-positive hover:underline')} onClick={() => { if (!open) onReveal?.(); setOpen(!open) }}>
         {open ? t('exercise.hideSolution') : t('exercise.solution')}
       </button>
       {open && (
-        <div className="mt-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2">
+        <div className="mt-1.5 rounded-md bg-positive/10 p-2">
           <Markdown>{text}</Markdown>
         </div>
       )}

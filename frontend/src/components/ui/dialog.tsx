@@ -19,17 +19,19 @@ interface ContentProps {
   hideTitle?: boolean
 }
 
+const closeButton = 'rounded-full p-1.5 text-fg-subtle transition-colors hover:bg-bg-sunken hover:text-fg'
+
 export function DialogContent({ title, description, children, className, mode = 'modal', footer, hideTitle }: ContentProps) {
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] data-[state=open]:animate-fade-in" />
+      <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/45 data-[state=open]:animate-fade-in dark:bg-black/65" />
       <RadixDialog.Content
         className={cn(
           'fixed z-50 flex flex-col bg-bg-elevated text-fg shadow-pop focus:outline-none',
           mode === 'modal' &&
             'top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border data-[state=open]:animate-rise',
           mode === 'sheet' &&
-            'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl border-t data-[state=open]:animate-rise md:inset-y-0 md:right-0 md:left-auto md:h-full md:max-h-none md:w-[440px] md:rounded-none md:border-t-0 md:border-l',
+            'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl border-t data-[state=open]:animate-rise md:inset-y-0 md:right-0 md:left-auto md:h-full md:max-h-none md:w-[440px] md:rounded-none md:border-t-0 md:border-l md:shadow-none',
           className,
         )}
       >
@@ -42,12 +44,12 @@ export function DialogContent({ title, description, children, className, mode = 
               <RadixDialog.Description className="sr-only">{title}</RadixDialog.Description>
             )}
           </div>
-          <RadixDialog.Close className="-mr-1.5 rounded-md p-1.5 text-fg-subtle hover:bg-bg-sunken hover:text-fg" aria-label="Close">
+          <RadixDialog.Close className={cn('-mr-1.5', closeButton)} aria-label="Close">
             <X className="h-4 w-4" />
           </RadixDialog.Close>
         </div>
         {hideTitle && (
-          <RadixDialog.Close className="absolute top-3 right-3 z-10 rounded-md p-1.5 text-fg-subtle hover:bg-bg-sunken hover:text-fg" aria-label="Close">
+          <RadixDialog.Close className={cn('absolute top-3 right-3 z-10', closeButton)} aria-label="Close">
             <X className="h-4 w-4" />
           </RadixDialog.Close>
         )}

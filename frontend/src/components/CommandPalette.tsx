@@ -78,19 +78,19 @@ export function CommandPalette({ open, onOpenChange, onImport, onShortcuts }: Pr
             <Command.Empty className="px-3 py-8 text-center text-sm text-fg-muted">{t('palette.noResults')}</Command.Empty>
 
             {hits.length > 0 && (
-              <Command.Group heading={t('palette.results')} className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-fg-subtle [&_[cmdk-group-heading]]:uppercase">
+              <Command.Group heading={t('palette.results')} className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-fg-subtle">
                 {hits.map((h) => {
                   const Icon = KIND_ICON[h.kind]
                   return (
                     <Command.Item key={`${h.kind}-${h.id}`} value={`${h.kind}-${h.id}-${h.title}`} onSelect={() => go(h.url)} className={itemClass}>
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md" style={{ background: `color-mix(in oklab, ${h.subject_color} 14%, transparent)`, color: h.subject_color }}>
+                      <span className="flex h-7 w-5 shrink-0 items-center justify-center" style={{ color: h.subject_color }}>
                         <Icon className="h-3.5 w-3.5" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{h.title}</span>
                         <span className="block truncate text-xs text-fg-muted [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-fg" dangerouslySetInnerHTML={{ __html: highlight(h.snippet) }} />
                       </span>
-                      <span className="shrink-0 text-[10px] text-fg-subtle">
+                      <span className="shrink-0 text-[11px] text-fg-subtle">
                         {t(`palette.kinds.${h.kind}`)} · {h.subject_name}
                       </span>
                     </Command.Item>
@@ -101,7 +101,7 @@ export function CommandPalette({ open, onOpenChange, onImport, onShortcuts }: Pr
 
             {query.trim().length < 2 && (
               <>
-                <Command.Group heading={t('palette.actions')} className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-fg-subtle [&_[cmdk-group-heading]]:uppercase">
+                <Command.Group heading={t('palette.actions')} className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-fg-subtle">
                   <Command.Item value="import plan" onSelect={() => run(onImport)} className={itemClass}>
                     <Upload className="h-4 w-4 text-fg-muted" /> {t('palette.importPlan')}
                   </Command.Item>
@@ -118,7 +118,7 @@ export function CommandPalette({ open, onOpenChange, onImport, onShortcuts }: Pr
                     <Keyboard className="h-4 w-4 text-fg-muted" /> {t('palette.shortcuts')} <span className="ml-auto"><Kbd>?</Kbd></span>
                   </Command.Item>
                 </Command.Group>
-                <Command.Group heading={t('palette.navigate')} className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-fg-subtle [&_[cmdk-group-heading]]:uppercase">
+                <Command.Group heading={t('palette.navigate')} className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-fg-subtle">
                   <Command.Item value="home dashboard today" onSelect={() => go('/')} className={itemClass}>
                     <Home className="h-4 w-4 text-fg-muted" /> {t('palette.home')} <span className="ml-auto flex gap-1"><Kbd>g</Kbd><Kbd>h</Kbd></span>
                   </Command.Item>

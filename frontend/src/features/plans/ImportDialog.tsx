@@ -173,11 +173,11 @@ export function ImportDialog({ open, onOpenChange, subjectId, planId, planTitle 
             </div>
           )}
 
-          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="text-sm text-negative">{error}</p>}
           {result && <PreviewPanel result={result} errors={errors} warnings={warnings} />}
 
-          {result?.ok && (
-            <div className="space-y-2.5 rounded-lg border bg-bg-sunken/50 p-3">
+          {result?.ok && ((result.counts?.removed ?? 0) > 0 || result.has_progress_block || result.has_notes_block || result.mode === 'merge') && (
+            <div className="well space-y-2.5 p-3">
               {(result.counts?.removed ?? 0) > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="text-fg-muted">{t('import.removedPolicy')}:</span>
@@ -212,8 +212,8 @@ function PreviewPanel({ result, errors, warnings }: { result: ImportPreview; err
   const changedNodes = result.nodes.filter((n) => n.change !== 'unchanged')
   return (
     <div className="space-y-3">
-      <div className={cn('flex items-start gap-2.5 rounded-lg border p-3 text-sm', result.ok ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-red-500/30 bg-red-500/5')}>
-        {result.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />}
+      <div className={cn('flex items-start gap-2.5 rounded-lg p-3 text-sm', result.ok ? 'bg-positive/10' : 'bg-negative/10')}>
+        {result.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-positive" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-negative" />}
         <div className="min-w-0 flex-1">
           {result.ok ? (
             <>
@@ -225,10 +225,10 @@ function PreviewPanel({ result, errors, warnings }: { result: ImportPreview; err
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {result.mode === 'merge' && counts && (
                   <>
-                    <Badge color="#10b981">+{counts.added} {t('import.added')}</Badge>
-                    <Badge color="#f59e0b">~{counts.changed} {t('import.changed')}</Badge>
+                    <Badge color="var(--positive)">+{counts.added} {t('import.added')}</Badge>
+                    <Badge color="var(--warning)">~{counts.changed} {t('import.changed')}</Badge>
                     <Badge>{counts.unchanged} {t('import.unchanged')}</Badge>
-                    {counts.removed > 0 && <Badge color="#ef4444">−{counts.removed} {t('import.removed')}</Badge>}
+                    {counts.removed > 0 && <Badge color="var(--negative)">−{counts.removed} {t('import.removed')}</Badge>}
                   </>
                 )}
                 {result.exercises > 0 && <Badge>{t('import.exercises', { n: result.exercises })}</Badge>}
@@ -273,17 +273,17 @@ function PreviewPanel({ result, errors, warnings }: { result: ImportPreview; err
 }
 
 function DiffRow({ node }: { node: NodeDiff }) {
-  const color = node.change === 'added' ? '#10b981' : node.change === 'removed' ? '#ef4444' : '#f59e0b'
+  const color = node.change === 'added' ? 'var(--positive)' : node.change === 'removed' ? 'var(--negative)' : 'var(--warning)'
   const sign = node.change === 'added' ? '+' : node.change === 'removed' ? '−' : '~'
   return (
     <li className="flex items-center gap-2 px-3 py-1.5">
-      <span className="w-3 text-center font-mono font-bold" style={{ color }}>{sign}</span>
+      <span className="w-3 text-center font-mono font-semibold" style={{ color }}>{sign}</span>
       <span className="min-w-0 flex-1 truncate">
         {node.title} <span className="font-mono text-[11px] text-fg-subtle">{node.key}</span>
       </span>
       <span className="hidden truncate text-[11px] text-fg-subtle sm:inline">{node.fields.join(', ')}</span>
-      {node.has_progress && <Badge color="#0ea5e9">{t('import.hasProgress')}</Badge>}
-      {node.has_note && <Badge color="#8b5cf6">{t('import.hasNote')}</Badge>}
+      {node.has_progress && <Badge color="var(--info)">{t('import.hasProgress')}</Badge>}
+      {node.has_note && <Badge>{t('import.hasNote')}</Badge>}
     </li>
   )
 }
@@ -291,7 +291,7 @@ function DiffRow({ node }: { node: NodeDiff }) {
 function IssueList({ issues, kind }: { issues: Issue[]; kind: 'error' | 'warning' }) {
   const [open, setOpen] = useState(kind === 'error')
   const Icon = kind === 'error' ? XCircle : AlertTriangle
-  const color = kind === 'error' ? 'text-red-500' : 'text-amber-500'
+  const color = kind === 'error' ? 'text-negative' : 'text-warning'
   return (
     <div className="rounded-lg border">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium">

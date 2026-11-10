@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { Checkbox as RadixCheckbox, DropdownMenu as RadixDropdown, Tooltip as RadixTooltip } from 'radix-ui'
 import type { HTMLAttributes, ReactNode } from 'react'
 
+import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 // ----------------------------------------------------------------------------- tooltip
@@ -36,7 +37,7 @@ export function DropdownContent({ children, align = 'end', className }: { childr
       <RadixDropdown.Content
         align={align}
         sideOffset={6}
-        className={cn('z-50 min-w-[180px] rounded-lg border bg-bg-elevated p-1 shadow-pop data-[state=open]:animate-rise', className)}
+        className={cn('z-50 min-w-[180px] rounded-lg border border-line-strong bg-bg-pop p-1 shadow-pop data-[state=open]:animate-rise', className)}
       >
         {children}
       </RadixDropdown.Content>
@@ -48,8 +49,8 @@ export function DropdownItem({ className, danger, ...props }: RadixDropdown.Drop
   return (
     <RadixDropdown.Item
       className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-bg-sunken data-[disabled]:opacity-50',
-        danger && 'text-red-600 dark:text-red-400',
+        'flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-fg/8',
+        danger && 'text-negative',
         className,
       )}
       {...props}
@@ -59,7 +60,7 @@ export function DropdownItem({ className, danger, ...props }: RadixDropdown.Drop
 
 export const DropdownSeparator = () => <RadixDropdown.Separator className="my-1 h-px bg-line" />
 export const DropdownLabel = ({ children }: { children: ReactNode }) => (
-  <RadixDropdown.Label className="px-2.5 py-1 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">{children}</RadixDropdown.Label>
+  <RadixDropdown.Label className="px-2.5 py-1 text-xs text-fg-subtle">{children}</RadixDropdown.Label>
 )
 
 // ----------------------------------------------------------------------------- checkbox
@@ -71,7 +72,7 @@ export function Checkbox({ checked, onCheckedChange, label, id }: { checked: boo
         id={id}
         checked={checked}
         onCheckedChange={(v) => onCheckedChange(v === true)}
-        className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-line-strong bg-bg-elevated data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-accent-fg"
+        className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border border-line-strong bg-bg-field transition-colors hover:border-fg-subtle data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-accent-fg"
       >
         <RadixCheckbox.Indicator>
           <Check className="h-3 w-3" strokeWidth={3} />
@@ -84,11 +85,12 @@ export function Checkbox({ checked, onCheckedChange, label, id }: { checked: boo
 
 // ----------------------------------------------------------------------------- bits
 
+/** A chip beside a value or inside a row. Neutral by default; `color` tints it for a status. */
 export function Badge({ className, color, children, ...props }: HTMLAttributes<HTMLSpanElement> & { color?: string }) {
   return (
     <span
-      className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap', className)}
-      style={color ? { borderColor: `color-mix(in oklab, ${color} 40%, transparent)`, color, background: `color-mix(in oklab, ${color} 10%, transparent)` } : undefined}
+      className={cn('inline-flex shrink-0 items-center gap-1 rounded-full bg-bg-raised px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-fg-muted', className)}
+      style={color ? { color, background: `color-mix(in oklab, ${color} 16%, transparent)` } : undefined}
       {...props}
     >
       {children}
@@ -98,8 +100,8 @@ export function Badge({ className, color, children, ...props }: HTMLAttributes<H
 
 export function ProgressBar({ value, color, className, height = 'h-1.5' }: { value: number; color?: string; className?: string; height?: string }) {
   return (
-    <div className={cn('w-full overflow-hidden rounded-full bg-line', height, className)} role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: color ?? 'var(--accent)' }} />
+    <div className={cn('w-full overflow-hidden rounded-full bg-bg-raised', height, className)} role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: color ?? 'var(--fg)' }} />
     </div>
   )
 }
@@ -108,17 +110,29 @@ export function ProgressRing({ value, size = 36, stroke = 3.5, color, children }
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+    <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--bg-raised)" strokeWidth={stroke} />
         <circle
-          cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color ?? 'var(--accent)'} strokeWidth={stroke}
+          cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color ?? 'var(--fg)'} strokeWidth={stroke}
           strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, Math.max(0, value / 100)))}
           className="transition-[stroke-dashoffset] duration-500 ease-out"
         />
       </svg>
-      {children && <div className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold tabular-nums">{children}</div>}
+      {children && <div className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold">{children}</div>}
     </div>
+  )
+}
+
+/** Difficulty 1-5 as five pips (drawn, not typed glyphs), with the value as its accessible name. */
+export function Difficulty({ value, className }: { value: number | null | undefined; className?: string }) {
+  if (!value) return null
+  return (
+    <span className={cn('inline-flex shrink-0 items-center gap-[3px]', className)} role="img" aria-label={`${t('exercise.difficulty')} ${value}/5`} title={`${t('exercise.difficulty')} ${value}/5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} className={cn('h-[5px] w-[5px] rounded-full', i <= value ? 'bg-fg-muted' : 'bg-line-strong')} />
+      ))}
+    </span>
   )
 }
 
@@ -133,15 +147,15 @@ export function Spinner({ className }: { className?: string }) {
 
 export function EmptyState({ icon, title, hint, action }: { icon?: ReactNode; title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong px-6 py-12 text-center">
       {icon && <div className="mb-3 text-fg-subtle">{icon}</div>}
       <p className="font-medium">{title}</p>
-      {hint && <p className="mt-1 max-w-sm text-sm text-fg-muted">{hint}</p>}
+      {hint && <p className="mt-1 max-w-sm text-sm text-pretty text-fg-muted">{hint}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded border bg-bg-sunken px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">{children}</kbd>
+  return <kbd className="rounded-[5px] bg-bg-raised px-1.5 py-0.5 font-mono text-[11px] leading-none text-fg-muted">{children}</kbd>
 }

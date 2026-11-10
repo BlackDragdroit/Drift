@@ -95,7 +95,7 @@ export function ExerciseEditDialog({ open, onOpenChange, exercise, subjectId, de
           <Field label={`${t('review.parts')} (${parts.length})`}>
             <ol className="space-y-2">
               {parts.map((p, i) => (
-                <li key={i} className="rounded-lg border bg-bg-sunken/40 p-2">
+                <li key={i} className="rounded-lg border bg-bg-sunken p-2">
                   <div className="mb-1.5 flex items-center gap-2">
                     <Input value={p.label} onChange={(e) => setPart(i, { label: e.target.value })} className="h-6 w-12 text-center font-mono text-xs" />
                     <Button size="icon-sm" variant="ghost" className="ml-auto h-6 w-6" onClick={() => setParts(parts.filter((_, j) => j !== i))} aria-label={t('review.remove')}>

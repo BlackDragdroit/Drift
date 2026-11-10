@@ -51,11 +51,6 @@ export function isDone(status: Status) {
   return status === 'understood' || status === 'mastered'
 }
 
-export function difficultyDots(d: number | null | undefined) {
-  if (!d) return ''
-  return '●'.repeat(d) + '○'.repeat(5 - d)
-}
-
 export function hexToRgba(hex: string, alpha: number) {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
   if (!m) return hex

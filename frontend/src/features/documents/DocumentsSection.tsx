@@ -47,7 +47,7 @@ export function DocumentsSection({ subjectId, plans }: { subjectId: number; plan
         </Button>
         <input ref={fileRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
       </div>
-      {error && <p className="mb-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="mb-2 text-sm text-negative">{error}</p>}
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
@@ -57,7 +57,7 @@ export function DocumentsSection({ subjectId, plans }: { subjectId: number; plan
         {!documents || documents.length === 0 ? (
           <button
             onClick={() => fileRef.current?.click()}
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center hover:bg-bg-sunken/50"
+            className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center hover:bg-bg-sunken"
           >
             <FileText className="h-7 w-7 text-fg-subtle" />
             <p className="font-medium">{t('documents.noDocuments')}</p>
@@ -65,7 +65,7 @@ export function DocumentsSection({ subjectId, plans }: { subjectId: number; plan
             <span className="mt-1 text-xs text-fg-subtle">{t('documents.dropHint')}</span>
           </button>
         ) : (
-          <ul className="divide-y rounded-xl border bg-bg-elevated shadow-card">
+          <ul className="card divide-y">
             {documents.map((d) => (
               <DocumentRow key={d.id} doc={d} subjectId={subjectId} plans={plans} />
             ))}
@@ -93,13 +93,13 @@ function DocumentRow({ doc, subjectId, plans }: { doc: Document; subjectId: numb
           <p className="truncate text-sm font-medium">{doc.title}</p>
           <p className="flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">
             <span>{t('documents.pages', { n: doc.page_count })}</span>
-            {!doc.has_text_layer && <Badge color="#f59e0b">{t('documents.scanned')}</Badge>}
+            {!doc.has_text_layer && <Badge color="var(--warning)">{t('documents.scanned')}</Badge>}
             <span>·</span>
             <span>{formatDate(doc.created_at)}</span>
             {doc.exercise_count > 0 && (
               <>
                 <span>·</span>
-                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-positive">
                   <CheckCircle2 className="h-3 w-3" /> {t('documents.done', { n: doc.exercise_count })}
                 </span>
               </>
@@ -164,7 +164,7 @@ export function JobStatusLine({ job }: { job: Job }) {
   }
   if (job.status === 'failed') {
     return (
-      <p className="mt-1 flex items-start gap-1.5 text-xs text-red-600 dark:text-red-400">
+      <p className="mt-1 flex items-start gap-1.5 text-xs text-negative">
         <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> <span className="line-clamp-2">{job.error ?? t('documents.failed')}</span>
       </p>
     )
@@ -177,7 +177,7 @@ export function JobStatusLine({ job }: { job: Job }) {
   )
   if (job.status === 'review') {
     return (
-      <p className="mt-1 text-xs text-accent">
+      <p className="mt-1 text-xs font-medium text-fg">
         {t('documents.readyForReview')} {usage}
       </p>
     )
@@ -232,7 +232,7 @@ function StartExtractionDialog({ open, onOpenChange, doc, subjectId, plans }: { 
             </Select>
           </Field>
           {!doc.has_text_layer && <p className="text-xs text-fg-muted">{t('documents.scanned')}: pages are sent as images.</p>}
-          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="text-sm text-negative">{error}</p>}
         </div>
       </DialogContent>
     </Dialog>

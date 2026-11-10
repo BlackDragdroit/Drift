@@ -88,7 +88,7 @@ export function GenerationPromptDialog({ open, onOpenChange, defaultTopic = '' }
           </div>
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-xs font-medium tracking-wide text-fg-muted uppercase">{t('prompt.preview')}</span>
+              <span className="label">{t('prompt.preview')}</span>
               {loading && <Spinner className="text-fg-subtle" />}
             </div>
             <pre className="scrollbar-thin max-h-72 overflow-auto rounded-lg border bg-bg-sunken p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-fg-muted">{prompt}</pre>

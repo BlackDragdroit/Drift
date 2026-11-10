@@ -202,3 +202,43 @@ video PiP fed by a canvas redrawn once a second (display only). Firefox has no p
 so the button is hidden there. PiP needs a user gesture, so "pop out again next time" is done by
 dispatching an event from the Start button's click handler while the activation is still fresh;
 closing the window by hand while a session runs clears that preference.
+
+## 2026-11-10 — A face for Drift (design pass, stage 1)
+
+Audit first: eleven screens measured at 1440 / 768 / 390 before any change. What it found: the
+system font instead of the intended Inter (the CSS asked for Inter's features but never loaded the
+face), an indigo accent on every button, tab, badge and link, a border *and* a shadow on every
+card, tracked uppercase micro-labels, 10px text, grey text at 3.5:1, and three frame bugs (the plan
+header overflowed sideways at tablet width and squeezed its title to nothing, the topic page had no
+`h1`, narrow pages did not share an edge with their header).
+
+**The chrome holds no hue; colour is the learner's data.** The mark already carries the palette:
+a near-black tile, warm-white lines and three dots in the status hues. So buttons, tabs, nav, links
+and focus are ink on warm neutrals (primary by inversion), and the only colours on a screen are
+topic status (amber, sky, green: in progress, understood, mastered), the subject's own colour, and
+results. Indigo and the violet "ready" glow are gone; "ready" is marked in ink (`ReadyMark`) and,
+on the map, by lightness: unlocked topics come forward, blocked ones recede.
+
+**Surfaces are a lightness step, not a line plus a shadow.** Dark: warm near-black ground
+(#0e0d0c), cards one step up with no edge, nested panels another step. Light: white sheets with one
+hairline on a stone ground. Shadows only on what floats. No backdrop blur anywhere.
+
+**Type:** Inter, self-hosted through `@fontsource-variable/inter` (no CDN: this app is self-hosted
+and installable offline). The Google build has no stylistic sets, so the unused `cv11`/`ss01`
+settings were dropped; figures are tabular everywhere. Labels are sentence case at 12px; the floor
+is 11px; every grey that carries words reaches 4.5:1 on the surface it sits on.
+
+**Status never depends on colour alone** (icon shape plus hue; a hollow ring for untouched).
+Difficulty is five drawn pips instead of typed bullet glyphs.
+
+**Shell:** the sidebar sits on the page ground behind one rule; the active item is its label in ink
+(plus a neutral pill in light). The phone bar is Home, Subjects, Practice, Cards and More:
+flashcards were not reachable from the phone bar before; search, import, theme and settings moved
+into More. The plan's four view tabs sit beside the title only from 1024px, below that on their own
+row.
+
+**The filled button goes to the screen's job.** "Import plan" was the only filled button on Home
+and on a subject page; it is now an outline button there.
+
+Not changed in this stage, on purpose: layouts and flows. Home's recomposition, the map's
+readability at first fit, and new features are separate stages.

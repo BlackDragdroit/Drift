@@ -41,7 +41,7 @@ export function DraftEditor({ draft, index, total, selected, nodes, onChange, on
     <article
       id={`draft-${draft.id}`}
       onClick={onSelect}
-      className={cn('rounded-xl border bg-bg-elevated shadow-card transition-colors', selected ? 'border-accent ring-1 ring-accent/30' : 'hover:border-line-strong')}
+      className={cn('card transition-colors', selected ? 'border-accent ring-1 ring-accent/30' : 'hover:border-line-strong')}
     >
       <header className="flex items-center gap-2 px-3 py-2">
         <button onClick={(e) => { e.stopPropagation(); setCollapsed(!collapsed) }} className="rounded p-0.5 text-fg-subtle hover:text-fg" aria-label={collapsed ? t('common.open') : t('common.close')}>
@@ -72,7 +72,7 @@ export function DraftEditor({ draft, index, total, selected, nodes, onChange, on
             </Button>
           </Tooltip>
           <Tooltip content={t('review.delete')}>
-            <Button size="icon-sm" variant="ghost" className="hover:text-red-600" onClick={(e) => { e.stopPropagation(); onDelete() }}>
+            <Button size="icon-sm" variant="ghost" className="hover:text-negative" onClick={(e) => { e.stopPropagation(); onDelete() }}>
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
           </Tooltip>
@@ -81,7 +81,7 @@ export function DraftEditor({ draft, index, total, selected, nodes, onChange, on
 
       {!collapsed && (
         <div className="space-y-3 border-t px-3 py-3">
-          {empty && <p className="rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-400">{t('review.empty')}</p>}
+          {empty && <p className="rounded-md bg-warning/10 px-2 py-1 text-xs text-warning">{t('review.empty')}</p>}
 
           <Labeled label={t('review.statement')}>
             {preview ? (
@@ -104,7 +104,7 @@ export function DraftEditor({ draft, index, total, selected, nodes, onChange, on
           <Labeled label={`${t('review.parts')} (${draft.parts.length})`}>
             <ol className="space-y-2">
               {draft.parts.map((p, i) => (
-                <li key={p.id} className="rounded-lg border bg-bg-sunken/40 p-2">
+                <li key={p.id} className="rounded-lg border bg-bg-sunken p-2">
                   <div className="mb-1.5 flex items-center gap-2">
                     <Input value={p.label} onChange={(e) => setPart(i, { label: e.target.value })} className="h-6 w-12 text-center font-mono text-xs" />
                     <span className="text-[11px] text-fg-subtle">{t('review.part')}</span>
@@ -116,7 +116,7 @@ export function DraftEditor({ draft, index, total, selected, nodes, onChange, on
                           </Button>
                         </Tooltip>
                       )}
-                      <Button size="icon-sm" variant="ghost" className="h-6 w-6 hover:text-red-600" onClick={(e) => { e.stopPropagation(); set('parts', draft.parts.filter((_, j) => j !== i)) }} aria-label={t('review.remove')}>
+                      <Button size="icon-sm" variant="ghost" className="h-6 w-6 hover:text-negative" onClick={(e) => { e.stopPropagation(); set('parts', draft.parts.filter((_, j) => j !== i)) }} aria-label={t('review.remove')}>
                         <X className="h-3 w-3" />
                       </Button>
                     </div>
@@ -124,7 +124,7 @@ export function DraftEditor({ draft, index, total, selected, nodes, onChange, on
                   {preview ? (
                     <div className="space-y-1">
                       <Markdown>{p.statement}</Markdown>
-                      {p.solution && <div className="rounded border border-emerald-500/30 bg-emerald-500/5 p-1.5 text-xs"><Markdown>{p.solution}</Markdown></div>}
+                      {p.solution && <div className="rounded bg-positive/10 p-1.5 text-xs"><Markdown>{p.solution}</Markdown></div>}
                     </div>
                   ) : (
                     <div className="space-y-1.5">
@@ -214,7 +214,7 @@ export function DraftEditor({ draft, index, total, selected, nodes, onChange, on
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-[10.5px] font-semibold tracking-wide text-fg-muted uppercase">{label}</p>
+      <p className="mb-1 label">{label}</p>
       {children}
     </div>
   )

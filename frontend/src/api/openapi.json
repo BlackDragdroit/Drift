@@ -7880,7 +7880,7 @@
       "type": "string",
       "pattern": "^#[0-9a-fA-F]{6}$",
       "title": "Color",
-      "default": "#6366f1"
+      "default": "#0ea5e9"
      },
      "icon": {
       "type": "string",

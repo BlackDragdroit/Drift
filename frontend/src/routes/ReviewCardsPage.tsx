@@ -11,10 +11,10 @@ import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 const RATINGS: { rating: 1 | 2 | 3 | 4; label: () => string; color: string }[] = [
-  { rating: 1, label: () => t('cards.again'), color: '#ef4444' },
-  { rating: 2, label: () => t('cards.hard'), color: '#f59e0b' },
-  { rating: 3, label: () => t('cards.good'), color: '#10b981' },
-  { rating: 4, label: () => t('cards.easy'), color: '#0ea5e9' },
+  { rating: 1, label: () => t('cards.again'), color: 'var(--negative)' },
+  { rating: 2, label: () => t('cards.hard'), color: 'var(--warning)' },
+  { rating: 3, label: () => t('cards.good'), color: 'var(--positive)' },
+  { rating: 4, label: () => t('cards.easy'), color: 'var(--info)' },
 ]
 
 export function ReviewCardsPage() {
@@ -68,6 +68,7 @@ export function ReviewCardsPage() {
   return (
     <>
       <PageHeader
+        width="max-w-2xl"
         title={t('cards.review')}
         subtitle={data ? `${t('cards.due', { n: data.due })} · ${t('cards.new', { n: data.new })} · ${t('cards.total', { n: data.total })}` : undefined}
         back={
@@ -76,12 +77,12 @@ export function ReviewCardsPage() {
           </Button>
         }
       />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 md:px-6">
         {isLoading || queue === null ? (
           <div className="flex justify-center py-20 text-fg-muted"><Spinner className="h-5 w-5" /></div>
         ) : !card ? (
           <EmptyState
-            icon={reviewed > 0 ? <Check className="h-8 w-8 text-emerald-500" /> : <Layers className="h-8 w-8" />}
+            icon={reviewed > 0 ? <Check className="h-8 w-8 text-positive" /> : <Layers className="h-8 w-8" />}
             title={reviewed > 0 ? t('cards.done') : t('cards.nothingDue')}
             hint={reviewed > 0 ? t('cards.reviewed', { n: reviewed }) : t('cards.nothingDueHint')}
             action={
@@ -102,36 +103,44 @@ export function ReviewCardsPage() {
             <article
               key={card.id}
               onClick={() => setFlipped(true)}
-              className={cn('min-h-[260px] cursor-pointer rounded-2xl border bg-bg-elevated p-6 shadow-card transition-colors animate-rise', flipped && 'cursor-default')}
-              style={{ borderTopColor: card.subject_color ?? undefined, borderTopWidth: 3 }}
+              className={cn('card flex min-h-[260px] cursor-pointer flex-col p-6 animate-rise', flipped && 'cursor-default')}
             >
               <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-                {card.node_title && <span>{card.node_title}</span>}
+                {card.node_title && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: card.subject_color ?? 'var(--fg-subtle)' }} aria-hidden />
+                    {card.node_title}
+                  </span>
+                )}
                 <Badge>{t(`cards.source.${card.source as 'plan' | 'manual' | 'generated'}`)}</Badge>
                 {card.retrievability !== null && card.retrievability !== undefined && <Badge>{t('cards.retrievability', { p: Math.round(card.retrievability * 100) })}</Badge>}
               </div>
-              <div className="text-lg"><Markdown>{card.front}</Markdown></div>
-              {flipped && (
-                <div className="mt-5 border-t pt-5 text-base animate-rise">
-                  <Markdown>{card.back}</Markdown>
+              <div className="flex flex-1 flex-col justify-center">
+                <div className="[&_.prose-md]:text-xl [&_.prose-md]:leading-snug [&_.prose-md]:font-medium">
+                  <Markdown>{card.front}</Markdown>
                 </div>
-              )}
+                {flipped && (
+                  <div className="mt-5 border-t pt-5 animate-rise [&_.prose-md]:text-base">
+                    <Markdown>{card.back}</Markdown>
+                  </div>
+                )}
+              </div>
             </article>
             {!flipped ? (
               <Button variant="primary" size="lg" className="w-full" onClick={() => setFlipped(true)}>
-                {t('cards.showAnswer')} <Kbd>Space</Kbd>
+                {t('cards.showAnswer')} <span className="hidden md:inline-flex"><Kbd>Space</Kbd></span>
               </Button>
             ) : (
               <div className="grid grid-cols-4 gap-2">
                 {RATINGS.map((r) => (
-                  <Button key={r.rating} variant="outline" size="lg" onClick={() => rate(r.rating)} className="flex-col gap-0.5 py-6" style={{ borderColor: `color-mix(in oklab, ${r.color} 55%, transparent)` }}>
+                  <Button key={r.rating} variant="outline" size="lg" onClick={() => rate(r.rating)} className="h-14 flex-col gap-0.5 rounded-xl" style={{ borderColor: `color-mix(in oklab, ${r.color} 55%, transparent)` }}>
                     <span className="text-sm font-semibold" style={{ color: r.color }}>{r.label()}</span>
-                    <span className="text-[11px] text-fg-subtle tabular-nums">{card.intervals?.[String(r.rating)] ?? ''}</span>
+                    <span className="text-[11px] font-normal text-fg-subtle">{card.intervals?.[String(r.rating)] ?? ''}</span>
                   </Button>
                 ))}
               </div>
             )}
-            <p className="text-center text-xs text-fg-subtle">{t('cards.keys')}</p>
+            <p className="hidden text-center text-xs text-fg-subtle md:block">{t('cards.keys')}</p>
           </div>
         )}
       </main>

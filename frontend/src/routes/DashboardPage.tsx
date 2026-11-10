@@ -7,11 +7,11 @@ import type { Status } from '@/api/types'
 import { PageHeader } from '@/components/layout/AppShell'
 import { StatusDot } from '@/components/StatusControl'
 import { Button } from '@/components/ui/button'
-import { Badge, EmptyState, ProgressBar, Spinner } from '@/components/ui/misc'
+import { Badge, Difficulty, EmptyState, ProgressBar, Spinner } from '@/components/ui/misc'
 import { ExerciseDialog } from '@/features/exercises/ExerciseDialog'
 import { RESULT_COLOR } from '@/features/exercises/ExerciseRow'
 import { t } from '@/i18n'
-import { cn, difficultyDots, formatDate, formatMinutes } from '@/lib/utils'
+import { cn, formatDate, formatMinutes } from '@/lib/utils'
 
 export function DashboardPage() {
   const { data, isLoading } = useDashboardV2()
@@ -33,8 +33,8 @@ export function DashboardPage() {
                 </Link>
               </Button>
             )}
-            <Button variant="primary" size="sm" onClick={openImport}>
-              <Upload className="h-4 w-4" /> {t('dashboard.importPlan')}
+            <Button variant="outline" size="sm" onClick={openImport}>
+              <Upload className="h-4 w-4" /> <span className="hidden sm:inline">{t('dashboard.importPlan')}</span>
             </Button>
           </>
         }
@@ -76,7 +76,7 @@ export function DashboardPage() {
                 </Section>
               )}
               <Section title={t('dashboard.readyToLearn')} count={data.ready.length} empty={data.due_today.length ? undefined : t('dashboard.nothingReady')}>
-                {data.ready.length > 0 && <NodeList nodes={data.ready} ready />}
+                {data.ready.length > 0 && <NodeList nodes={data.ready} />}
               </Section>
 
               {(data.weak_spots.length > 0 || data.retry_exercises.length > 0) && (
@@ -85,15 +85,15 @@ export function DashboardPage() {
                     <ul className="min-w-0 space-y-2">
                       {data.weak_spots.map((w) => (
                         <li key={w.node_id}>
-                          <Link to={`/plans/${w.plan_id}?node=${w.node_id}`} className="flex items-center gap-3 rounded-xl border bg-bg-elevated p-3 shadow-card hover:border-line-strong" style={{ borderLeftColor: w.subject_color, borderLeftWidth: 3 }}>
-                            <Target className="h-4 w-4 shrink-0 text-red-500" />
+                          <Link to={`/plans/${w.plan_id}?node=${w.node_id}`} className="card flex items-center gap-3 p-3 transition-colors hover:border-line-strong">
+                            <Target className="h-4 w-4 shrink-0 text-negative" />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-medium">{w.title}</span>
-                              <span className="block truncate text-xs text-fg-muted">{w.subject_name} · {w.plan_title}</span>
+                              <span className="block truncate text-xs text-fg-muted">{w.plan_title.startsWith(w.subject_name) ? w.plan_title : `${w.subject_name} · ${w.plan_title}`}</span>
                             </span>
-                            <span className="flex shrink-0 flex-col items-end text-[11px] tabular-nums">
-                              <span className="font-semibold text-red-500">{Math.round(w.score * 100)}%</span>
-                              <span className="text-fg-subtle">{w.failed}✗ {w.partial}½ / {w.attempts}</span>
+                            <span className="flex shrink-0 flex-col items-end text-xs">
+                              <span className="font-semibold text-negative">{Math.round(w.score * 100)}%</span>
+                              <span className="text-fg-subtle">{t('dashboard2.weakCount', { failed: w.failed, n: w.attempts })}</span>
                             </span>
                           </Link>
                         </li>
@@ -102,17 +102,17 @@ export function DashboardPage() {
                     </ul>
                     {data.retry_exercises.length > 0 && (
                       <div>
-                        <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{t('dashboard2.retry')}</p>
-                        <ul className="divide-y rounded-xl border bg-bg-elevated shadow-card">
+                        <p className="mb-1.5 label">{t('dashboard2.retry')}</p>
+                        <ul className="card divide-y">
                           {data.retry_exercises.map((e) => (
                             <li key={e.id}>
-                              <button onClick={() => setExerciseId(e.id)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-bg-sunken/60">
+                              <button onClick={() => setExerciseId(e.id)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-bg-sunken">
                                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: RESULT_COLOR[e.last_result] }} />
                                 <span className="min-w-0 flex-1 truncate">
-                                  {e.number && <span className="mr-1.5 font-mono text-xs text-fg-subtle">{e.number}</span>}
+                                  {e.number && <span className="mr-1.5 text-xs text-fg-subtle">{e.number}</span>}
                                   {e.title}
                                 </span>
-                                <span className="shrink-0 text-[11px] text-fg-subtle">{e.subject_name}</span>
+                                <span className="shrink-0 text-xs text-fg-subtle">{e.subject_name}</span>
                               </button>
                             </li>
                           ))}
@@ -127,8 +127,8 @@ export function DashboardPage() {
             <aside className="space-y-5">
               <StreakCard streak={data.streak} />
               {(data.flashcards_due > 0 || data.flashcards_new > 0) && (
-                <Link to="/review" className="flex items-center gap-3 rounded-xl border bg-bg-elevated p-4 shadow-card transition-colors hover:border-line-strong">
-                  <Layers className="h-5 w-5 text-accent" />
+                <Link to="/review" className="card flex items-center gap-3 p-4 transition-colors hover:border-line-strong">
+                  <Layers className="h-5 w-5 text-fg-muted" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">{t('cards.reviewAll')}</span>
                     <span className="block text-xs text-fg-muted">{t('cards.due', { n: data.flashcards_due })} · {t('cards.new', { n: data.flashcards_new })}</span>
@@ -139,7 +139,7 @@ export function DashboardPage() {
               <Section title={t('dashboard.upcomingExams')} count={data.exams.length}>
                 <div className="space-y-2">
                   {data.exams.map((e) => (
-                    <Link key={e.plan_id} to={`/plans/${e.plan_id}/schedule`} className="block rounded-xl border bg-bg-elevated p-3.5 shadow-card transition-colors hover:border-line-strong">
+                    <Link key={e.plan_id} to={`/plans/${e.plan_id}/schedule`} className="card block p-3.5 transition-colors hover:border-line-strong">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{e.plan_title}</p>
@@ -148,16 +148,16 @@ export function DashboardPage() {
                             {formatDate(e.exam_date)}
                           </p>
                         </div>
-                        <Badge color={e.days_left <= 7 ? '#ef4444' : e.subject_color}>
+                        <Badge color={e.days_left <= 7 ? 'var(--negative)' : undefined}>
                           <CalendarClock className="h-3 w-3" />
                           {e.days_left === 0 ? t('dashboard.examToday') : t('dashboard.daysLeft', { n: e.days_left })}
                         </Badge>
                       </div>
                       <div className="mt-3 flex items-center gap-2">
                         <ProgressBar value={e.percent} color={e.subject_color} className="flex-1" />
-                        <span className="text-[11px] font-medium text-fg-muted tabular-nums">{Math.round(e.percent)}%</span>
+                        <span className="text-xs font-medium text-fg-muted">{Math.round(e.percent)}%</span>
                       </div>
-                      <p className={cn('mt-1.5 flex items-center gap-1 text-[11px]', e.behind ? 'text-red-500' : 'text-fg-subtle')}>
+                      <p className={cn('mt-1.5 flex items-center gap-1 text-xs', e.behind ? 'text-negative' : 'text-fg-subtle')}>
                         {e.behind && <AlertTriangle className="h-3 w-3" />}
                         {t('plan.remaining', { time: formatMinutes(e.minutes_remaining) })} · {t('dashboard2.needPerDay', { time: formatMinutes(e.needed_per_day) })}
                         {e.behind && ` · ${t('dashboard2.behind')}`}
@@ -166,8 +166,8 @@ export function DashboardPage() {
                   ))}
                 </div>
               </Section>
-              <div className="rounded-xl border bg-bg-elevated p-4 text-sm shadow-card">
-                <p className="text-xs font-medium tracking-wide text-fg-subtle uppercase">Overall</p>
+              <div className="card p-4 text-sm">
+                <p className="text-xs font-medium text-fg-subtle">Overall</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
                   {data.nodes_done}
                   <span className="text-base font-normal text-fg-muted"> / {data.nodes_total}</span>
@@ -194,21 +194,21 @@ function StreakCard({ streak }: { streak: { current: number; longest: number; ac
   })
   const active = new Set(streak.days)
   return (
-    <div className="rounded-xl border bg-bg-elevated p-4 shadow-card">
+    <div className="card p-4">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium tracking-wide text-fg-subtle uppercase">{t('dashboard2.streak')}</p>
-        <span className="text-[11px] text-fg-subtle">{t('dashboard2.bestStreak', { n: streak.longest })}</span>
+        <p className="text-xs font-medium text-fg-subtle">{t('dashboard2.streak')}</p>
+        <span className="text-xs text-fg-subtle">{t('dashboard2.bestStreak', { n: streak.longest })}</span>
       </div>
       <div className="mt-1 flex items-end gap-3">
         <p className="flex items-center gap-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-          <Flame className={cn('h-6 w-6', streak.current > 0 ? 'text-orange-500' : 'text-fg-subtle')} />
+          <Flame className={cn('h-6 w-6', streak.current > 0 ? 'text-status-progress' : 'text-fg-subtle')} />
           {streak.current === 1 ? t('dashboard2.day') : t('dashboard2.days', { n: streak.current })}
         </p>
         <p className="pb-1 text-xs text-fg-muted">{formatMinutes(streak.minutes_today)} {t('dashboard2.minutesToday')}</p>
       </div>
       <div className="mt-3 flex gap-1">
         {last7.map((d) => (
-          <span key={d} className={cn('h-2 flex-1 rounded-full', active.has(d) ? 'bg-orange-500' : 'bg-line')} title={d} />
+          <span key={d} className={cn('h-2 flex-1 rounded-full', active.has(d) ? 'bg-fg' : 'bg-bg-raised')} title={d} />
         ))}
       </div>
     </div>
@@ -229,26 +229,26 @@ function Section({ title, count, empty, hint, children }: { title: string; count
   )
 }
 
-function NodeList({ nodes, ready }: { nodes: DashboardNode[]; ready?: boolean }) {
+function NodeList({ nodes }: { nodes: DashboardNode[] }) {
   return (
     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {nodes.map((n) => (
         <li key={n.node_id} className="min-w-0">
           <Link
             to={`/plans/${n.plan_id}?node=${n.node_id}`}
-            className="group flex items-center gap-3 rounded-xl border bg-bg-elevated p-3 shadow-card transition-colors hover:border-line-strong"
-            style={{ borderLeftColor: n.subject_color, borderLeftWidth: 3 }}
+            className="group card flex items-center gap-3 p-3 transition-colors hover:border-line-strong"
           >
-            <StatusDot status={n.status as Status} ready={ready} />
+            <StatusDot status={n.status as Status} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{n.title}</p>
-              <p className="truncate text-xs text-fg-muted">
-                {n.subject_name} · {n.plan_title}
+              <p className="flex items-center gap-1.5 text-xs text-fg-muted">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: n.subject_color }} aria-hidden />
+                <span className="truncate">{n.plan_title.startsWith(n.subject_name) ? n.plan_title : `${n.subject_name} · ${n.plan_title}`}</span>
               </p>
             </div>
-            <div className="hidden shrink-0 text-right text-[11px] text-fg-subtle tabular-nums sm:block">
-              {n.estimated_minutes > 0 && <div>{formatMinutes(n.estimated_minutes)}</div>}
-              {n.difficulty && <div className="tracking-tighter">{difficultyDots(n.difficulty)}</div>}
+            <div className="hidden shrink-0 flex-col items-end gap-1 text-[13px] text-fg-muted sm:flex">
+              {n.estimated_minutes > 0 && <span>{formatMinutes(n.estimated_minutes)}</span>}
+              <Difficulty value={n.difficulty} />
             </div>
             <ArrowRight className="h-4 w-4 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5" />
           </Link>
