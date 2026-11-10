@@ -12,7 +12,7 @@ volume.
 
 | | |
 |---|---|
-| **Mind map of a plan** — chapters as containers, topics inside, prerequisite edges across them (green = satisfied, dashed = recommended). Glowing cards are *ready to learn*; the side panel shows description, objectives, prerequisites, exercises, flashcards, notes and the study timer. | ![Mind map](docs/screenshots/mind-map.png) |
+| **Mind map of a plan** — chapters as containers, topics inside, prerequisite edges across them (green = satisfied, dashed = recommended). Unlocked topics come forward and carry a *Ready* mark; the side panel shows description, objectives, prerequisites, exercises, flashcards, notes and the study timer. | ![Mind map](docs/screenshots/mind-map.png) |
 | **Schedule** — remaining topics spread over the days until the exam, prerequisites first, long topics split across days. Recomputed on every open; warns when the needed pace exceeds your daily capacity. | ![Schedule](docs/screenshots/schedule.png) |
 | **PDF → exercises** — upload a sheet, Claude extracts every exercise with sub-parts, LaTeX, solutions and figure bounding boxes. Review side by side with the original page: edit, merge, split, draw a rectangle to re-crop a figure, confirm suggested topics, save. | ![Review extraction](docs/screenshots/review-extraction.png) |
 | **Practice** — filters by subject/topic/difficulty, random / in-order / weighted *exam mix*; write your answer first (it locks when you reveal the solution, so you compare instead of nodding along); hints and solutions revealed step by step; keyboard-driven; attempts logged with time and your answer. Failed exercises feed the dashboard's weak spots. | ![Practice](docs/screenshots/practice.png) |
