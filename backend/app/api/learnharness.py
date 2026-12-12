@@ -63,7 +63,7 @@ def gate(request: Request, db: DB, settings: SettingsDep) -> Response:
         host = request.headers.get("x-forwarded-host", "")
         proto = request.headers.get("x-forwarded-proto", "https")
         target = lh.safe_next(f"{proto}://{host}{uri}")
-        drift = str(request.base_url).rstrip("/")
+        drift = (settings.public_url or str(request.base_url)).rstrip("/")
         return RedirectResponse(
             f"{drift}/api/lh/handoff?next={quote(target, safe='')}", status_code=302
         )

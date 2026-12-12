@@ -47,13 +47,18 @@ Environment variables (runtime):
 
 ## 2. The access gate (Traefik labels)
 
+Traefik must reach Drift's gate over the **internal** Docker network: through the public URL the
+entrypoint strips the `X-Forwarded-Uri`/`-Host` headers the gate needs (they come from an untrusted
+client there). So give the Drift app a fixed network alias (*Drift app → Configuration → Network
+aliases*: `drift-app`) and set `PUBLIC_URL` on Drift (below).
+
 In the LearnHarness app → *Configuration → Container labels*, add the middleware and append it to
-the router Coolify generated for the domain (keep Coolify's own middlewares, e.g. `gzip`):
+the router Coolify generated for the domain (no `gzip` here: it buffers LearnHarness's live streams):
 
 ```
-traefik.http.middlewares.drift-gate.forwardauth.address=https://study.example.com/api/lh/gate
+traefik.http.middlewares.drift-gate.forwardauth.address=http://drift-app:8000/api/lh/gate
 traefik.http.middlewares.drift-gate.forwardauth.trustForwardHeader=true
-traefik.http.routers.<https-router-name>.middlewares=gzip,drift-gate
+traefik.http.routers.<https-router-name>.middlewares=drift-gate
 ```
 
 Redeploy, then check: opening `https://lh.example.com` in a private window must land on Drift's
@@ -66,6 +71,7 @@ Set on the Drift app and redeploy:
 | Variable | Value |
 |---|---|
 | `LEARNHARNESS_URL` | `https://lh.example.com` |
+| `PUBLIC_URL` | `https://study.example.com` (Drift's own address, for the gate's redirect to the login) |
 | `LEARNHARNESS_API_URL` | optional; another address for Drift's server calls |
 
 Without `LEARNHARNESS_URL` the LearnHarness buttons do not appear.

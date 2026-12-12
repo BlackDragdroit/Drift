@@ -233,3 +233,12 @@ def test_handoff_never_redirects_elsewhere(fake_lh, auth_client: TestClient):
         "/api/lh/handoff", params={"next": "https://evil.example/x"}, follow_redirects=False
     )
     assert parse_qs(urlsplit(r.headers["location"]).query)["next"] == [f"{LH}/"]
+
+
+def test_gate_uses_public_url_for_the_handoff(fake_lh, client: TestClient, monkeypatch):
+    from app.core import config
+
+    monkeypatch.setenv("PUBLIC_URL", "https://study.example.test/")
+    config.get_settings.cache_clear()
+    r = _gate(client, "/chat/chat_1", accept="text/html")
+    assert r.headers["location"].startswith("https://study.example.test/api/lh/handoff?next=")
