@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "claudeCode": { "enabled": true },
+  "models": {
+    "strong": { "model": { "provider": "claude-code", "id": "opus" }, "thinkingLevel": "high" },
+    "cheap": { "model": { "provider": "claude-code", "id": "sonnet" }, "thinkingLevel": "medium" },
+    "vision": { "model": { "provider": "claude-code", "id": "sonnet" }, "thinkingLevel": "medium" }
+  }
+}
