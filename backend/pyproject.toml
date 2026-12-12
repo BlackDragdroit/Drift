@@ -17,6 +17,7 @@ dependencies = [
     "fsrs>=5,<7",
     "cryptography>=43",
     "pywebpush>=2",
+    "httpx>=0.27",
 ]
 
 [dependency-groups]
