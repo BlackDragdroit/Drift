@@ -1211,6 +1211,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lh/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lh Status */
+        get: operations["lh_status_api_lh_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lh/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sessions */
+        get: operations["list_sessions_api_lh_sessions_get"];
+        put?: never;
+        /** Create Session */
+        post: operations["create_session_api_lh_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lh/sessions/{session_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session Plan */
+        get: operations["session_plan_api_lh_sessions__session_id__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lh/sessions/{session_id}/imported": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Imported */
+        post: operations["mark_imported_api_lh_sessions__session_id__imported_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lh/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Forget Session
+         * @description Removes Drift's link only; the session stays in LearnHarness.
+         */
+        delete: operations["forget_session_api_lh_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/files/{path}": {
         parameters: {
             query?: never;
@@ -2204,6 +2293,84 @@ export interface components {
             started_at: string | null;
             /** Finished At */
             finished_at: string | null;
+        };
+        /** LhImportedIn */
+        LhImportedIn: {
+            /** Plan Id */
+            plan_id: number;
+        };
+        /** LhPlanOut */
+        LhPlanOut: {
+            /** Content */
+            content: string;
+        };
+        /** LhSessionIn */
+        LhSessionIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plan" | "learn" | "practice";
+            /** Subject Id */
+            subject_id?: number | null;
+            /** Node Id */
+            node_id?: number | null;
+            /**
+             * Goal
+             * @default
+             */
+            goal: string;
+        };
+        /** LhSessionOut */
+        LhSessionOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /** Subject Id */
+            subject_id: number | null;
+            /** Node Id */
+            node_id: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Imported Plan Id */
+            imported_plan_id: number | null;
+            /** Url */
+            url: string;
+            /**
+             * Reachable
+             * @default true
+             */
+            reachable: boolean;
+            /** Phase */
+            phase?: string | null;
+            /**
+             * Busy
+             * @default false
+             */
+            busy: boolean;
+            /**
+             * Waiting For You
+             * @default false
+             */
+            waiting_for_you: boolean;
+            /**
+             * Node Count
+             * @default 0
+             */
+            node_count: number;
+        };
+        /** LhStatusOut */
+        LhStatusOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Url */
+            url: string | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -5639,6 +5806,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PushTestOut"];
+                };
+            };
+        };
+    };
+    lh_status_api_lh_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LhStatusOut"];
+                };
+            };
+        };
+    };
+    list_sessions_api_lh_sessions_get: {
+        parameters: {
+            query?: {
+                subject_id?: number | null;
+                node_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LhSessionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_session_api_lh_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LhSessionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LhSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_plan_api_lh_sessions__session_id__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LhPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_imported_api_lh_sessions__session_id__imported_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LhImportedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_session_api_lh_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

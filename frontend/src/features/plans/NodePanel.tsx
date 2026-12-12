@@ -8,6 +8,7 @@ import { useCreateCard, useDeleteCard, useGenerateCards, useNodeCards } from '@/
 import type { NodeDetail, PlanDetail, Prerequisite, Status } from '@/api/types'
 import { Markdown } from '@/components/Markdown'
 import { StatusDot, StatusSegmented } from '@/components/StatusControl'
+import { LearnWithLearnHarness } from '@/features/learnharness/LearnHarness'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/input'
@@ -102,6 +103,7 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
           <StatusSegmented value={status} onChange={(s) => onSetStatus(node.id, s)} />
         </div>
         <SessionRow node={node} />
+        <LearnWithLearnHarness nodeId={node.id} />
         {node.ready && (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-fg">
             <Sparkles className="h-3.5 w-3.5" /> {t('node.readyHint')}

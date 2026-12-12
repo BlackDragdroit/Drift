@@ -9,6 +9,7 @@ import { Badge, Dropdown, DropdownContent, DropdownItem, DropdownSeparator, Drop
 import { DocumentsSection } from '@/features/documents/DocumentsSection'
 import { ExerciseDialog } from '@/features/exercises/ExerciseDialog'
 import { ExerciseRow } from '@/features/exercises/ExerciseRow'
+import { LearnHarnessSection } from '@/features/learnharness/LearnHarness'
 import { GenerationPromptDialog } from '@/features/plans/GenerationPromptDialog'
 import { ImportDialog } from '@/features/plans/ImportDialog'
 import { SubjectDialog } from '@/features/subjects/SubjectDialog'
@@ -140,6 +141,8 @@ export function SubjectPage() {
             </ul>
           )}
         </section>
+
+        <LearnHarnessSection subjectId={subject.id} />
 
         <DocumentsSection subjectId={subject.id} plans={subject.plans} />
 

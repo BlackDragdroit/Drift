@@ -29,10 +29,15 @@ class Settings(BaseSettings):
     max_upload_mb: int = 50
     extract_chunk_pages: int = 8
     log_level: str = "info"
+    # LearnHarness (planning/teaching service). Public URL the browser opens, e.g.
+    # https://lh.example.com; empty = integration off. LEARNHARNESS_API_URL overrides the address
+    # Drift's server uses (e.g. http://127.0.0.1:3100 locally); defaults to the public URL.
+    learnharness_url: str | None = None
+    learnharness_api_url: str | None = None
     # Periodic background tasks (sync, maintenance). Off in tests.
     scheduler_enabled: bool = True
 
-    @field_validator("credentials_key", mode="before")
+    @field_validator("credentials_key", "learnharness_url", "learnharness_api_url", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: str | None) -> str | None:
         return value or None

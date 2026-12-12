@@ -12,20 +12,27 @@ export function LoginPage() {
   const { data: user } = useMe()
   const login = useLogin()
   const navigate = useNavigate()
-  const location = useLocation() as { state?: { from?: string } }
+  const location = useLocation() as { state?: { from?: string }; search: string }
+  // Set by the LearnHarness gate: after login, continue the handoff on the server.
+  const next = new URLSearchParams(location.search).get('next')
+  const serverNext = next && next.startsWith('/api/lh/handoff') ? next : null
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   // Second step: the password was right and the server asks for the authenticator code.
   const [needsCode, setNeedsCode] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  if (user && serverNext) {
+    window.location.replace(serverNext)
+    return null
+  }
   if (user) return <Navigate to={location.state?.from ?? '/'} replace />
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     setError(null)
     login.mutate(needsCode ? { password, code } : { password }, {
-      onSuccess: () => navigate(location.state?.from ?? '/', { replace: true }),
+      onSuccess: () => (serverNext ? window.location.replace(serverNext) : navigate(location.state?.from ?? '/', { replace: true })),
       onError: (err) => {
         if (err instanceof ApiError && err.status === 429) return setError(t('login.tooMany'))
         if (err instanceof ApiError && err.detail === 'code_required') return setNeedsCode(true)

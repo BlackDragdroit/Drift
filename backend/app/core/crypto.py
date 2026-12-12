@@ -51,8 +51,9 @@ def encrypt(plaintext: str, purpose: Purpose) -> str:
     return _fernet(purpose).encrypt(plaintext.encode("utf-8")).decode("ascii")
 
 
-def decrypt(ciphertext: str, purpose: Purpose) -> str:
+def decrypt(ciphertext: str, purpose: Purpose, *, ttl: int | None = None) -> str:
+    """``ttl`` (seconds) refuses tokens older than that; Fernet stamps the creation time."""
     try:
-        return _fernet(purpose).decrypt(ciphertext.encode("ascii")).decode("utf-8")
+        return _fernet(purpose).decrypt(ciphertext.encode("ascii"), ttl=ttl).decode("utf-8")
     except InvalidToken as e:
         raise DecryptionFailed("Stored secret cannot be decrypted with the configured key.") from e

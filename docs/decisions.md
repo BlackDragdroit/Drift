@@ -272,3 +272,27 @@ subscriptions stay valid. Subscriptions the push service reports gone (404/410) 
 **Study tables now, filled later.** `courses`, `study_events`, `grades`, `registrations` exist so the
 sync code in phase 3 has a fixed target; each synced row has `source` + `external_id` (unique per
 user) so a re-sync updates instead of duplicating.
+
+## 2026-12-12 — Study hub, phase 2: LearnHarness as a service
+
+**Drift pulls, no plugin.** The roadmap planned a `drift-bridge` LearnHarness plugin. The HTTP API
+already gives everything needed (create a session, send the first message, read `tree`), so Drift
+starts sessions and reads the map back itself. Nothing runs inside LearnHarness, nothing has to be
+AGPL, and an update of LearnHarness only has to keep `/api/chats` stable. A plugin comes back if
+results have to flow the other way during a session (status, flashcards).
+
+**A seeded first message, not a template.** The session starts with what Drift knows: subject,
+exam date and days left, the learner's goal, course description, material titles and the topics
+already planned. LearnHarness's probe then asks what is missing.
+
+**The map goes through the normal import preview.** Drift converts `tree` (nodes, `from → to`
+prerequisite edges) to the plan format and opens the import dialog prefilled. The learner sees the
+diff and decides; LearnHarness never writes into Drift directly. The plan id is derived from the
+LearnHarness session, so a second import of the same session merges.
+
+**Gate: forward-auth plus a one-time handoff, no shared cookie domain.** Sharing Drift's session
+cookie across `*.glaucus.at` would hand it to every service on the domain. Instead Traefik asks
+Drift about every request, and the LearnHarness host gets its own host-only cookie through a
+redirect with a one-time token (Traefik passes the auth server's non-2xx answer, `Set-Cookie`
+included, to the browser). Both are Fernet-encrypted references to the Drift session, so logout
+closes LearnHarness too. Drift's own calls use a service header derived from `SECRET_KEY`.

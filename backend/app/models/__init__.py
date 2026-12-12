@@ -3,6 +3,7 @@ from app.models.connection import ExternalAccount, PushSubscription, SyncRun
 from app.models.document import Document, ExtractionJob
 from app.models.exercise import Attempt, Exercise, ExerciseFigure, ExerciseNodeLink, ExercisePart
 from app.models.formula import FormulaEntry
+from app.models.learnharness import LhSession
 from app.models.plan import Flashcard, NodePrerequisite, NodeProgress, Note, Plan, PlanNode
 from app.models.review import FlashcardReview
 from app.models.study import Course, Grade, Registration, Semester, StudyEvent
@@ -24,6 +25,7 @@ __all__ = [
     "FlashcardReview",
     "FormulaEntry",
     "Grade",
+    "LhSession",
     "NodePrerequisite",
     "NodeProgress",
     "Note",

@@ -867,3 +867,42 @@ class PushEndpointIn(BaseModel):
 
 class PushTestOut(BaseModel):
     sent: int
+
+
+# ----------------------------------------------------------------------------- learnharness
+
+
+class LhStatusOut(BaseModel):
+    enabled: bool
+    url: str | None
+
+
+class LhSessionIn(BaseModel):
+    kind: Literal["plan", "learn", "practice"]
+    subject_id: int | None = None
+    node_id: int | None = None
+    goal: str = Field("", max_length=4000)
+
+
+class LhSessionOut(BaseModel):
+    id: int
+    kind: str
+    title: str
+    subject_id: int | None
+    node_id: int | None
+    created_at: datetime
+    imported_plan_id: int | None
+    url: str
+    reachable: bool = True
+    phase: str | None = None
+    busy: bool = False
+    waiting_for_you: bool = False
+    node_count: int = 0
+
+
+class LhPlanOut(BaseModel):
+    content: str
+
+
+class LhImportedIn(BaseModel):
+    plan_id: int

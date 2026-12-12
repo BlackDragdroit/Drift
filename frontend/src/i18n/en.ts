@@ -127,6 +127,15 @@ export const en = {
     add: 'Add card', front: 'Front', back: 'Back', generate: 'Generate cards', generating: 'Generating…', generated: '{n} cards generated', count: 'How many', edit: 'Edit card', delete: 'Delete card',
     reviewNode: 'Review this topic', reviewAll: 'Review all due', retrievability: 'recall {p}%', source: { plan: 'from plan', manual: 'yours', generated: 'AI' },
   },
+  lh: {
+    title: 'LearnHarness', plan: 'Plan with LearnHarness', learn: 'Learn with LearnHarness', practice: 'Practise',
+    planHint: 'LearnHarness asks what you already know, then builds a dependency map of the subject. You answer in LearnHarness; the finished map comes back here as a plan you can preview and import.',
+    goal: 'Your goal (optional)', goalPlaceholder: 'e.g. pass the exam on 5 February, I am weak on Fourier transforms',
+    learnGoalPlaceholder: 'e.g. I keep mixing up the conditions, start with examples',
+    start: 'Start in LearnHarness', open: 'Open', importPlan: 'Import plan', imported: 'Imported', forget: 'Remove from list',
+    state: { waiting: 'Waiting for your answer', working: 'Working…', planReady: 'Map ready: {n} topics', inProgress: 'In progress', unreachable: 'Not reachable' },
+    none: 'No LearnHarness sessions for this subject yet.',
+  },
   settings: {
     title: 'Settings', appearance: 'Appearance', data: 'Data', backup: 'Download backup', backupHint: 'One ZIP with the database and all uploaded files. Keep it somewhere safe.',
     restore: 'Restore from backup', restoreHint: 'Replaces everything with the contents of a backup ZIP. The current database is kept as app.db.bak-… on the server.',

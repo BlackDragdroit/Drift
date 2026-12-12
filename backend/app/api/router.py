@@ -10,6 +10,7 @@ from app.api import (
     flashcards,
     formulas,
     jobs,
+    learnharness,
     nodes,
     plans,
     practice,
@@ -40,6 +41,7 @@ for module in (
     connections,
     tasks,
     push,
+    learnharness,
     files,
 ):
     api_router.include_router(module.router)

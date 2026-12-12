@@ -79,3 +79,69 @@ export function useRunTask() {
     onSuccess: () => setTimeout(() => qc.invalidateQueries({ queryKey: hubKeys.tasks }), 300),
   })
 }
+
+// ----------------------------------------------------------------------------- LearnHarness
+
+export type LhSession = S['LhSessionOut']
+
+export const lhKeys = {
+  status: ['lh', 'status'] as const,
+  sessions: (params: { subject_id?: number; node_id?: number }) => ['lh', 'sessions', params] as const,
+}
+
+export function useLhStatus() {
+  return useQuery({ queryKey: lhKeys.status, queryFn: async () => unwrap(await api.GET('/api/lh/status')) as S['LhStatusOut'], staleTime: 5 * 60_000 })
+}
+
+export function useLhSessions(params: { subject_id?: number; node_id?: number }, enabled = true) {
+  return useQuery({
+    queryKey: lhKeys.sessions(params),
+    queryFn: async () => unwrap(await api.GET('/api/lh/sessions', { params: { query: params } })) as LhSession[],
+    enabled,
+    // LearnHarness works in the background; keep the state fresh while the page is open.
+    refetchInterval: 15_000,
+  })
+}
+
+export function useCreateLhSession() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: S['LhSessionIn']) => unwrap(await api.POST('/api/lh/sessions', { body })) as LhSession,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['lh', 'sessions'] }),
+  })
+}
+
+export async function fetchLhPlan(sessionId: number) {
+  return (unwrap(await api.GET('/api/lh/sessions/{session_id}/plan', { params: { path: { session_id: sessionId } } })) as S['LhPlanOut']).content
+}
+
+export function useMarkLhImported() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ sessionId, planId }: { sessionId: number; planId: number }) => {
+      unwrap(await api.POST('/api/lh/sessions/{session_id}/imported', { params: { path: { session_id: sessionId } }, body: { plan_id: planId } }))
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['lh', 'sessions'] }),
+  })
+}
+
+export function useForgetLhSession() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (sessionId: number) => {
+      unwrap(await api.DELETE('/api/lh/sessions/{session_id}', { params: { path: { session_id: sessionId } } }))
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['lh', 'sessions'] }),
+  })
+}
+
+/** Open a tab synchronously on the click (popup blockers), then point it at LearnHarness. */
+export function openPendingTab() {
+  const tab = window.open('about:blank', '_blank')
+  if (tab) tab.opener = null
+  return {
+    // Popup blocked: go there in this tab instead.
+    go: (url: string) => (tab ? (tab.location.href = url) : window.location.assign(url)),
+    close: () => tab?.close(),
+  }
+}

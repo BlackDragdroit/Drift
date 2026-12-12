@@ -23,9 +23,13 @@ interface Props {
   /** When set, the import updates this plan ("Update from file"). */
   planId?: number
   planTitle?: string
+  /** Prefills the content (e.g. a plan converted from a LearnHarness session). */
+  initialContent?: string
+  /** Called with the new or updated plan id after a successful import. */
+  onImported?: (planId: number) => void
 }
 
-export function ImportDialog({ open, onOpenChange, subjectId, planId, planTitle }: Props) {
+export function ImportDialog({ open, onOpenChange, subjectId, planId, planTitle, initialContent, onImported }: Props) {
   const { data: subjects } = useSubjects()
   const preview = usePreviewImport()
   const importPlan = useImportPlan()
@@ -45,14 +49,14 @@ export function ImportDialog({ open, onOpenChange, subjectId, planId, planTitle 
 
   useEffect(() => {
     if (open) {
-      setContent('')
+      setContent(initialContent ?? '')
       setResult(null)
       setError(null)
       setTarget(subjectId ? String(subjectId) : '')
       setNewName('')
       setRemovedPolicy('archive')
     }
-  }, [open, subjectId])
+  }, [open, subjectId, initialContent])
 
   // Debounced server-side validation + diff preview
   useEffect(() => {
@@ -105,6 +109,7 @@ export function ImportDialog({ open, onOpenChange, subjectId, planId, planTitle 
       },
       {
         onSuccess: (r) => {
+          onImported?.(r.plan_id)
           onOpenChange(false)
           navigate(`/plans/${r.plan_id}`)
         },
