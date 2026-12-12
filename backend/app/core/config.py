@@ -12,6 +12,10 @@ class Settings(BaseSettings):
 
     app_password: str = Field(min_length=1)
     secret_key: str = Field(min_length=16)
+    # Encrypts third-party logins (JKU). Unset = the Connections feature is off.
+    credentials_key: str | None = Field(default=None, min_length=32)
+    # Contact for Web Push (VAPID "sub" claim), e.g. mailto:you@example.com.
+    push_contact: str = "mailto:drift@localhost"
 
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-sonnet-5-5"
@@ -25,6 +29,13 @@ class Settings(BaseSettings):
     max_upload_mb: int = 50
     extract_chunk_pages: int = 8
     log_level: str = "info"
+    # Periodic background tasks (sync, maintenance). Off in tests.
+    scheduler_enabled: bool = True
+
+    @field_validator("credentials_key", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: str | None) -> str | None:
+        return value or None
 
     @field_validator("data_dir", mode="after")
     @classmethod

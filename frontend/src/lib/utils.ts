@@ -82,3 +82,8 @@ export function downloadJson(url: string, filename: string) {
   a.click()
   a.remove()
 }
+
+/** The API sends naive UTC timestamps; parse them as UTC. */
+export function parseUtc(value: string) {
+  return new Date(value.endsWith('Z') ? value : `${value}Z`)
+}

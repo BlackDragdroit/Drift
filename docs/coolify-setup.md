@@ -51,7 +51,9 @@ plain, without quotes.
 | Variable | Value | Notes |
 |---|---|---|
 | `APP_PASSWORD` | a strong password | The single login password for the web app. |
-| `SECRET_KEY` | ≥ 32 random characters | Generate with `python -c "import secrets;print(secrets.token_urlsafe(48))"` or `openssl rand -base64 48`. Never change it casually (it would not break data, but pick once and keep). |
+| `SECRET_KEY` | ≥ 32 random characters | Generate with `python -c "import secrets;print(secrets.token_urlsafe(48))"` or `openssl rand -base64 48`. Pick once and keep: it also encrypts the two-factor seed, so changing it turns two-factor login unusable until you run `python scripts/reset_two_factor.py` in the container. |
+| `CREDENTIALS_KEY` | ≥ 32 random characters, different from `SECRET_KEY` | Optional. Encrypts stored university logins (Settings → Connections); without it that feature is off. Changing it makes stored logins unreadable (enter them again). Generate like `SECRET_KEY`. |
+| `PUSH_CONTACT` | `mailto:you@example.com` | Optional. Contact sent to push services with notifications. |
 | `ANTHROPIC_API_KEY` | `sk-ant-…` | Optional but needed for PDF import / generation. |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model used for extraction/generation. Must support structured outputs (all current Claude models do). |
 | `DATA_DIR` | `/data` | Keep exactly this; it must match the volume mount below. |

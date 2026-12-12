@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api import (
     auth,
+    connections,
     dashboard,
     documents,
     exercises,
@@ -12,10 +13,12 @@ from app.api import (
     nodes,
     plans,
     practice,
+    push,
     search,
     sessions,
     subjects,
     system,
+    tasks,
 )
 
 api_router = APIRouter(prefix="/api")
@@ -34,6 +37,9 @@ for module in (
     flashcards,
     formulas,
     system,
+    connections,
+    tasks,
+    push,
     files,
 ):
     api_router.include_router(module.router)

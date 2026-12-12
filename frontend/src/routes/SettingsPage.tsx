@@ -6,6 +6,11 @@ import { ShortcutsDialog } from '@/components/CommandPalette'
 import { PageHeader } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/misc'
+import { ConnectionsCard } from '@/features/settings/ConnectionsCard'
+import { NotificationsCard } from '@/features/settings/NotificationsCard'
+import { Card, Row } from '@/features/settings/parts'
+import { SecurityCard } from '@/features/settings/SecurityCard'
+import { TasksCard } from '@/features/settings/TasksCard'
 import { t } from '@/i18n'
 import { useTheme, type Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -71,6 +76,10 @@ export function SettingsPage() {
           </Button>
         </Card>
 
+        <SecurityCard />
+        <ConnectionsCard />
+        <NotificationsCard />
+
         <Card title={t('settings.data')}>
           {stats && (
             <dl className="mb-4 grid grid-cols-2 gap-3 text-sm">
@@ -110,6 +119,8 @@ export function SettingsPage() {
           <button className="sr-only" onClick={() => refetch()}>refresh</button>
         </Card>
 
+        <TasksCard />
+
         <Card title={t('settings.install')}>
           <p className="flex items-start gap-2 text-sm text-fg-muted">
             <Smartphone className="mt-0.5 h-4 w-4 shrink-0" /> {t('settings.installHint')}
@@ -118,27 +129,5 @@ export function SettingsPage() {
       </main>
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </>
-  )
-}
-
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="card p-5">
-      <h2 className="mb-3 text-sm font-semibold tracking-tight">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
-function Row({ icon, title, hint, children }: { icon: React.ReactNode; title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
-      <span className="text-fg-muted">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{title}</p>
-        {hint && <p className="text-xs text-fg-muted">{hint}</p>}
-      </div>
-      {children}
-    </div>
   )
 }

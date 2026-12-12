@@ -242,3 +242,33 @@ and on a subject page; it is now an outline button there.
 
 Not changed in this stage, on purpose: layouts and flows. Home's recomposition, the map's
 readability at first fit, and new features are separate stages.
+
+## 2026-12-12 — Study hub, phase 1: secrets, second factor, scheduler, push
+
+Drift is about to hold a university login that can register and deregister for exams, so the
+basics come first.
+
+**Two keys, two purposes.** Stored third-party passwords are encrypted with a key from a separate
+`CREDENTIALS_KEY`, not `SECRET_KEY`: the feature stays off until someone sets that key on purpose,
+and losing one key does not take the other secret with it. The TOTP seed uses a key derived from
+`SECRET_KEY`. Keys are `sha256("drift:<purpose>:<material>")` fed to Fernet. The API never returns a
+stored password; a backup carries only ciphertext.
+
+**TOTP from the standard library** (RFC 6238, ±1 step, a code's step is remembered so it cannot be
+replayed). No pyotp: the algorithm is 40 lines. Eight single-use recovery codes, stored as
+hashes and shown once. A missing code answers `401 code_required` (the password was right, not
+counted as a failure); a wrong code counts towards the login rate limit. If the seed cannot be
+decrypted (changed `SECRET_KEY`), login says so and points to `scripts/reset_two_factor.py`:
+shell access on the server is the recovery path, as it is for `APP_PASSWORD`.
+
+**The scheduler is a loop in the app process**, not cron or a second container: one process, one
+SQLite file. `sync_runs` is both the log shown in Settings and the memory of when a task last ran,
+so restarts do not trigger catch-up storms. Tasks run in a worker thread, one run per task at a
+time; a task with nothing to do raises `SkipRun`. `SCHEDULER_ENABLED=false` turns it off (tests).
+
+**Web Push with a VAPID key made on first use** in `DATA_DIR`, so it survives redeploys and existing
+subscriptions stay valid. Subscriptions the push service reports gone (404/410) are deleted.
+
+**Study tables now, filled later.** `courses`, `study_events`, `grades`, `registrations` exist so the
+sync code in phase 3 has a fixed target; each synced row has `source` + `external_id` (unique per
+user) so a re-sync updates instead of duplicating.

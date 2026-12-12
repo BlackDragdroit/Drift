@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 os.environ.setdefault("APP_PASSWORD", "test-password")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-0123456789abcdef")
 os.environ.setdefault("COOKIE_SECURE", "false")
+os.environ.setdefault("SCHEDULER_ENABLED", "false")
 
 
 @pytest.fixture(autouse=True)

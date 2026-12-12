@@ -20,7 +20,9 @@
 | `app/core/config.py` | Settings from env (`pydantic-settings`), `.env` for local dev |
 | `app/core/db.py` | SQLAlchemy engine/session, SQLite pragmas (WAL, FK), Alembic runner |
 | `app/core/security.py` | Password check, session tokens, login rate limiter |
-| `app/models/` | SQLAlchemy models: users/sessions, subjects, plans/nodes/prerequisites/progress/notes/flashcards, exercises/parts/figures/attempts |
+| `app/core/crypto.py` | Fernet encryption by purpose: `credentials` (key from `CREDENTIALS_KEY`, for stored third-party logins) and `app` (from `SECRET_KEY`, for the TOTP seed) |
+| `app/core/totp.py` | RFC 6238 codes (stdlib only), provisioning URI, recovery codes |
+| `app/models/` | SQLAlchemy models: users/sessions, subjects, plans/nodes/prerequisites/progress/notes/flashcards, exercises/parts/figures/attempts; `connection.py` (external accounts, sync runs, push subscriptions); `study.py` (semesters, courses, events, grades, registrations: every synced row carries `source` + `external_id`) |
 | `app/schemas/plan_format.py` | **The plan format** (pydantic) → validator, JSON Schema, prompt |
 | `app/schemas/api.py` | Request/response models for the API |
 | `app/services/plan_validation.py` | normalize → pydantic → semantic checks → `Issue[]` |
@@ -40,10 +42,15 @@
 | `app/services/generation.py` | Claude structured-output helpers: flashcards from a topic, exercise variations |
 | `app/services/formulas.py` | Formula sheet: tree-ordered listing, Markdown export, Claude harvest of formulas from an exercise/topic (proposals only) |
 | `app/services/backup.py` | ZIP backup (SQLite snapshot + uploads) and restore |
-| `app/api/` | Routers: `auth`, `dashboard`, `subjects`, `plans` (incl. `/schedule`), `nodes`, `exercises`, `documents`, `jobs`, `files`, `practice`, `sessions`, `search`, `flashcards`, `formulas`, `system` (backup/restore/reindex/similar); `serializers.py` maps models → API |
+| `app/services/two_factor.py` | TOTP setup/confirm/disable, code check with replay guard, single-use recovery codes (stored hashed) |
+| `app/services/connections.py` | Stored third-party logins (`external_accounts`); the password is only decrypted inside a sync task |
+| `app/services/scheduler.py` | Periodic tasks in the app process (asyncio tick, work in a thread, one run per task at a time), every run recorded in `sync_runs`; registers `maintenance` |
+| `app/services/push.py` | Web Push: VAPID key in `DATA_DIR/vapid_private.pem`, subscriptions, `notify()`, dead endpoints dropped |
+| `app/api/` | Routers: `auth`, `dashboard`, `subjects`, `plans` (incl. `/schedule`), `nodes`, `exercises`, `documents`, `jobs`, `files`, `practice`, `sessions`, `search`, `flashcards`, `formulas`, `system` (backup/restore/reindex/similar), `connections`, `tasks` (scheduler status, run log, run now), `push`; `serializers.py` maps models → API |
 | `alembic/` | Migrations (run automatically on startup) |
 | `tests/` | pytest: validation, merge, markdown, graph, API workflow |
 | `scripts/export_openapi.py` | Dumps `openapi.json` for the frontend type generator |
+| `scripts/reset_two_factor.py` | Turns two-factor login off from a server shell (lost phone and codes, or a changed `SECRET_KEY`) |
 
 Business rules live in `services/` as plain functions over ORM objects, so they are unit-testable
 without HTTP.
@@ -65,6 +72,8 @@ without HTTP.
 | `src/components/CommandPalette.tsx`, `StudyTimer.tsx` | Ctrl+K palette with live search + actions, shortcut sheet, floating study-timer pill |
 | `src/api/learning.ts` | Hooks for schedule, dashboard v2, practice queue, search, study sessions |
 | `src/features/subjects/` | Subject dialog + icon set |
+| `src/features/settings/` | Settings sections: Security (two-factor), Connections, Notifications, Background tasks |
+| `src/api/hub.ts`, `src/lib/push.ts` | Hooks for two-factor, connections and tasks; Web Push subscribe/unsubscribe for this device (`public/sw.js` shows the notifications) |
 
 Type safety across the wire: `python scripts/export_openapi.py && npm run gen:api` regenerates
 `schema.d.ts`; the hooks are typed against it.

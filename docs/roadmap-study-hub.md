@@ -106,6 +106,11 @@ then opens KUSSS without a second login.
 
 ## Phase 1: foundations in Drift
 
+**Status (2026-12-12): built.** Secret store, two-factor login, scheduler with run log, Web Push and
+the study tables are in. Not yet: the connection test button and "last sync" (they need the JKU
+login from Phase 3), the minute-level registration watcher (Phase 4), and API/UI for the study
+tables (they get filled and shown from Phase 3 on).
+
 - **Secret store.** Encrypted credentials (Fernet, key from a new env var `CREDENTIALS_KEY`,
   separate from `SECRET_KEY`). Settings → *Connections* page: JKU login, test button, last sync.
   Backups never contain decrypted secrets.

@@ -14,6 +14,9 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation() as { state?: { from?: string } }
   const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  // Second step: the password was right and the server asks for the authenticator code.
+  const [needsCode, setNeedsCode] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   if (user) return <Navigate to={location.state?.from ?? '/'} replace />
@@ -21,10 +24,21 @@ export function LoginPage() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    login.mutate(password, {
+    login.mutate(needsCode ? { password, code } : { password }, {
       onSuccess: () => navigate(location.state?.from ?? '/', { replace: true }),
-      onError: (err) => setError(err instanceof ApiError && err.status === 429 ? t('login.tooMany') : t('login.wrong')),
+      onError: (err) => {
+        if (err instanceof ApiError && err.status === 429) return setError(t('login.tooMany'))
+        if (err instanceof ApiError && err.detail === 'code_required') return setNeedsCode(true)
+        setError(needsCode ? t('login.wrongCode') : t('login.wrong'))
+      },
     })
+  }
+
+  const back = () => {
+    setNeedsCode(false)
+    setCode('')
+    setPassword('')
+    setError(null)
   }
 
   return (
@@ -33,19 +47,31 @@ export function LoginPage() {
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <img src="/icon.svg" alt="" className="h-12 w-12 rounded-2xl" />
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">{t('login.title')}</h1>
-            <p className="mt-1 text-sm text-fg-muted">{t('login.subtitle')}</p>
+            <h1 className="text-xl font-semibold tracking-tight">{needsCode ? t('login.codeTitle') : t('login.title')}</h1>
+            <p className="mt-1 text-sm text-fg-muted">{needsCode ? t('login.codeSubtitle') : t('login.subtitle')}</p>
           </div>
         </div>
         <form onSubmit={submit} className="space-y-4 card p-5">
-          <div>
-            <Label htmlFor="password">{t('login.password')}</Label>
-            <Input id="password" type="password" autoFocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </div>
+          {needsCode ? (
+            <div>
+              <Label htmlFor="code">{t('login.code')}</Label>
+              <Input id="code" autoFocus inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
+            </div>
+          ) : (
+            <div>
+              <Label htmlFor="password">{t('login.password')}</Label>
+              <Input id="password" type="password" autoFocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </div>
+          )}
           {error && <p className="text-sm text-negative">{error}</p>}
-          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={login.isPending || !password}>
+          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={login.isPending || !password || (needsCode && !code)}>
             {login.isPending ? <Spinner /> : t('login.submit')}
           </Button>
+          {needsCode && (
+            <Button variant="ghost" size="sm" className="w-full" onClick={back}>
+              {t('login.back')}
+            </Button>
+          )}
         </form>
       </div>
     </div>

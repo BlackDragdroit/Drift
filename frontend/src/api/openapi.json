@@ -106,6 +106,102 @@
     }
    }
   },
+  "/api/auth/totp/setup": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Totp Setup",
+    "operationId": "totp_setup_api_auth_totp_setup_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TotpSetupOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/totp/enable": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Totp Enable",
+    "operationId": "totp_enable_api_auth_totp_enable_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TotpCodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TotpEnabledOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/totp/disable": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Totp Disable",
+    "operationId": "totp_disable_api_auth_totp_disable_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TotpDisableIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/dashboard": {
    "get": {
     "tags": [
@@ -3335,6 +3431,342 @@
     }
    }
   },
+  "/api/connections": {
+   "get": {
+    "tags": [
+     "connections"
+    ],
+    "summary": "List Connections",
+    "operationId": "list_connections_api_connections_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConnectionsOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connections/{provider}": {
+   "put": {
+    "tags": [
+     "connections"
+    ],
+    "summary": "Save Connection",
+    "operationId": "save_connection_api_connections__provider__put",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Provider"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExternalAccountIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExternalAccountOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "connections"
+    ],
+    "summary": "Delete Connection",
+    "operationId": "delete_connection_api_connections__provider__delete",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Provider"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tasks": {
+   "get": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "List Tasks",
+    "operationId": "list_tasks_api_tasks_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TaskOut"
+         },
+         "type": "array",
+         "title": "Response List Tasks Api Tasks Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tasks/runs": {
+   "get": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "List Runs",
+    "operationId": "list_runs_api_tasks_runs_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SyncRunOut"
+         },
+         "title": "Response List Runs Api Tasks Runs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tasks/{name}/run": {
+   "post": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "Run Task",
+    "operationId": "run_task_api_tasks__name__run_post",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Name"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Run Task Api Tasks  Name  Run Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/push/key": {
+   "get": {
+    "tags": [
+     "push"
+    ],
+    "summary": "Push Key",
+    "operationId": "push_key_api_push_key_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PushKeyOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/push/subscriptions": {
+   "post": {
+    "tags": [
+     "push"
+    ],
+    "summary": "Subscribe",
+    "operationId": "subscribe_api_push_subscriptions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PushSubscriptionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/push/subscriptions/remove": {
+   "post": {
+    "tags": [
+     "push"
+    ],
+    "summary": "Unsubscribe",
+    "operationId": "unsubscribe_api_push_subscriptions_remove_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PushEndpointIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/push/test": {
+   "post": {
+    "tags": [
+     "push"
+    ],
+    "summary": "Test Push",
+    "operationId": "test_push_api_push_test_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PushTestOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/files/{path}": {
    "get": {
     "tags": [
@@ -3575,6 +4007,35 @@
      "exercises"
     ],
     "title": "CommitRequest"
+   },
+   "ConnectionsOut": {
+    "properties": {
+     "available": {
+      "type": "boolean",
+      "title": "Available"
+     },
+     "providers": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Providers"
+     },
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/ExternalAccountOut"
+      },
+      "type": "array",
+      "title": "Accounts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "available",
+     "providers",
+     "accounts"
+    ],
+    "title": "ConnectionsOut"
    },
    "CropRequest": {
     "properties": {
@@ -4756,6 +5217,80 @@
     },
     "type": "object",
     "title": "ExerciseUpdate"
+   },
+   "ExternalAccountIn": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Username"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 512
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "username"
+    ],
+    "title": "ExternalAccountIn"
+   },
+   "ExternalAccountOut": {
+    "properties": {
+     "provider": {
+      "type": "string",
+      "title": "Provider"
+     },
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "last_ok_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Ok At"
+     },
+     "last_error": {
+      "type": "string",
+      "title": "Last Error"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "provider",
+     "username",
+     "status",
+     "last_ok_at",
+     "last_error",
+     "updated_at"
+    ],
+    "title": "ExternalAccountOut"
    },
    "FigureDraft": {
     "properties": {
@@ -6130,6 +6665,18 @@
       "maxLength": 512,
       "minLength": 1,
       "title": "Password"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 32
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
      }
     },
     "type": "object",
@@ -7298,6 +7845,88 @@
     ],
     "title": "ProgressUpdate"
    },
+   "PushEndpointIn": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Endpoint"
+     }
+    },
+    "type": "object",
+    "required": [
+     "endpoint"
+    ],
+    "title": "PushEndpointIn"
+   },
+   "PushKeyOut": {
+    "properties": {
+     "public_key": {
+      "type": "string",
+      "title": "Public Key"
+     }
+    },
+    "type": "object",
+    "required": [
+     "public_key"
+    ],
+    "title": "PushKeyOut"
+   },
+   "PushKeysIn": {
+    "properties": {
+     "p256dh": {
+      "type": "string",
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "P256Dh"
+     },
+     "auth": {
+      "type": "string",
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Auth"
+     }
+    },
+    "type": "object",
+    "required": [
+     "p256dh",
+     "auth"
+    ],
+    "title": "PushKeysIn"
+   },
+   "PushSubscriptionIn": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Endpoint"
+     },
+     "keys": {
+      "$ref": "#/components/schemas/PushKeysIn"
+     }
+    },
+    "type": "object",
+    "required": [
+     "endpoint",
+     "keys"
+    ],
+    "title": "PushSubscriptionIn"
+   },
+   "PushTestOut": {
+    "properties": {
+     "sent": {
+      "type": "integer",
+      "title": "Sent"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sent"
+    ],
+    "title": "PushTestOut"
+   },
    "RestoreOut": {
     "properties": {
      "created_at": {
@@ -8086,6 +8715,174 @@
     "type": "object",
     "title": "SubjectUpdate"
    },
+   "SyncRunOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "task": {
+      "type": "string",
+      "title": "Task"
+     },
+     "trigger": {
+      "type": "string",
+      "title": "Trigger"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "counts": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Counts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "task",
+     "trigger",
+     "status",
+     "started_at",
+     "finished_at",
+     "message",
+     "counts"
+    ],
+    "title": "SyncRunOut"
+   },
+   "TaskOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "interval_hours": {
+      "type": "number",
+      "title": "Interval Hours"
+     },
+     "running": {
+      "type": "boolean",
+      "title": "Running"
+     },
+     "last_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SyncRunOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "description",
+     "interval_hours",
+     "running",
+     "last_run"
+    ],
+    "title": "TaskOut"
+   },
+   "TotpCodeIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 32,
+      "minLength": 6,
+      "title": "Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "TotpCodeIn"
+   },
+   "TotpDisableIn": {
+    "properties": {
+     "password": {
+      "type": "string",
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Password"
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 32,
+      "minLength": 6,
+      "title": "Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "password",
+     "code"
+    ],
+    "title": "TotpDisableIn"
+   },
+   "TotpEnabledOut": {
+    "properties": {
+     "recovery_codes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Recovery Codes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "recovery_codes"
+    ],
+    "title": "TotpEnabledOut"
+   },
+   "TotpSetupOut": {
+    "properties": {
+     "secret": {
+      "type": "string",
+      "title": "Secret"
+     },
+     "uri": {
+      "type": "string",
+      "title": "Uri"
+     }
+    },
+    "type": "object",
+    "required": [
+     "secret",
+     "uri"
+    ],
+    "title": "TotpSetupOut"
+   },
    "UserOut": {
     "properties": {
      "id": {
@@ -8099,13 +8896,18 @@
      "display_name": {
       "type": "string",
       "title": "Display Name"
+     },
+     "totp_enabled": {
+      "type": "boolean",
+      "title": "Totp Enabled"
      }
     },
     "type": "object",
     "required": [
      "id",
      "username",
-     "display_name"
+     "display_name",
+     "totp_enabled"
     ],
     "title": "UserOut"
    },

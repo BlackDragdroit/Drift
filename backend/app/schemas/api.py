@@ -19,12 +19,33 @@ class ORMModel(BaseModel):
 
 class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=512)
+    # Authenticator code or a recovery code; required once two-factor login is on.
+    code: str | None = Field(default=None, max_length=32)
 
 
 class UserOut(ORMModel):
     id: int
     username: str
     display_name: str
+    totp_enabled: bool
+
+
+class TotpSetupOut(BaseModel):
+    secret: str
+    uri: str
+
+
+class TotpCodeIn(BaseModel):
+    code: str = Field(min_length=6, max_length=32)
+
+
+class TotpEnabledOut(BaseModel):
+    recovery_codes: list[str]
+
+
+class TotpDisableIn(BaseModel):
+    password: str = Field(min_length=1, max_length=512)
+    code: str = Field(min_length=6, max_length=32)
 
 
 # ----------------------------------------------------------------------------- common
@@ -777,3 +798,72 @@ class FormulaHarvestOut(BaseModel):
     candidates: list[FormulaCandidateOut]
     input_tokens: int
     output_tokens: int
+
+
+# ----------------------------------------------------------------------------- connections
+
+
+class ExternalAccountOut(ORMModel):
+    provider: str
+    username: str
+    status: str
+    last_ok_at: datetime | None
+    last_error: str
+    updated_at: datetime
+
+
+class ConnectionsOut(BaseModel):
+    # False when CREDENTIALS_KEY is not set: the feature is off and nothing can be stored.
+    available: bool
+    providers: dict[str, str]
+    accounts: list[ExternalAccountOut]
+
+
+class ExternalAccountIn(BaseModel):
+    username: str = Field(min_length=1, max_length=120)
+    # Omit to keep the stored password (e.g. when only the username's case changes).
+    password: str | None = Field(default=None, max_length=512)
+
+
+class SyncRunOut(ORMModel):
+    id: int
+    task: str
+    trigger: str
+    status: str
+    started_at: datetime
+    finished_at: datetime | None
+    message: str
+    counts: dict[str, Any]
+
+
+class TaskOut(BaseModel):
+    name: str
+    description: str
+    interval_hours: float
+    running: bool
+    last_run: SyncRunOut | None
+
+
+# ----------------------------------------------------------------------------- push
+
+
+class PushKeyOut(BaseModel):
+    public_key: str
+
+
+class PushKeysIn(BaseModel):
+    p256dh: str = Field(min_length=1, max_length=255)
+    auth: str = Field(min_length=1, max_length=255)
+
+
+class PushSubscriptionIn(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=2048)
+    keys: PushKeysIn
+
+
+class PushEndpointIn(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=2048)
+
+
+class PushTestOut(BaseModel):
+    sent: int

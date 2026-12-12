@@ -52,7 +52,7 @@ export function useMe(options?: Partial<UseQueryOptions<User | null>>) {
 export function useLogin() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (password: string) => unwrap(await api.POST('/api/auth/login', { body: { password } })),
+    mutationFn: async (body: { password: string; code?: string }) => unwrap(await api.POST('/api/auth/login', { body })),
     onSuccess: (user) => qc.setQueryData(keys.me, user),
   })
 }
