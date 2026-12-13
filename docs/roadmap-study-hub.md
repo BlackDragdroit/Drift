@@ -189,6 +189,15 @@ subject page. See decisions, 2026-12-12. Not yet: Moodle folders and announcemen
 - Semester view and calendar (all events, filter by course), degree progress (ECTS, grades).
 - Per-course page combining the Drift subject, Moodle material and announcements, KUSSS data and
   LearnHarness sessions.
+- **Drift is the study hub, not a learning app with a "Studies" tab.** Restructure navigation and
+  the home screen around the semester (courses, dates, grades); the Studies page is a stopgap.
+- **Subjects from courses.** Create a Drift subject directly from a KUSSS course (title, colour,
+  link to the course and its Moodle files in one step), also for several courses at once.
+- **Pause or close a plan.** A learning plan can be paused or marked finished without every topic
+  done, so it drops out of *Today* (and its schedule) instead of crowding it.
+- **Learning moves to LearnHarness.** Practice, exercises and learning sessions run primarily
+  through LearnHarness. PDF extraction and Drift's own exercise practice stay as they are for now
+  (no removal); new work goes into the LearnHarness path, and the UI leads there first.
 
 ## Risks and open points
 
