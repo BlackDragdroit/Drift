@@ -906,3 +906,101 @@ class LhPlanOut(BaseModel):
 
 class LhImportedIn(BaseModel):
     plan_id: int
+
+
+# ----------------------------------------------------------------------------- study (JKU)
+
+
+class StudyStatusOut(BaseModel):
+    available: bool  # connections can be stored (CREDENTIALS_KEY set)
+    connected: bool
+    account_status: str | None
+    problems: list[str]
+    last_ok_at: datetime | None
+    running: bool
+    last_run: SyncRunOut | None
+
+
+class CourseOut(BaseModel):
+    id: int
+    lva_number: str
+    title: str
+    kind: str
+    ects: float | None
+    semester_code: str | None
+    subject_id: int | None
+    subject_name: str | None
+    subject_locked: bool
+    url: str
+    moodle_url: str | None
+    archived: bool
+    file_count: int = 0
+    next_event: StudyEventOut | None = None
+
+
+class CourseLinkIn(BaseModel):
+    subject_id: int | None
+
+
+class StudyEventOut(BaseModel):
+    id: int
+    kind: str
+    title: str
+    starts_at: datetime
+    ends_at: datetime | None
+    location: str
+    url: str
+    detail: str
+    done: bool
+    status: str
+    source: str
+    course_id: int | None
+    course_title: str | None
+    lva_number: str | None
+    subject_id: int | None
+
+
+class StudyEventPatch(BaseModel):
+    done: bool
+
+
+class GradeOut(BaseModel):
+    id: int
+    title: str
+    lva_number: str
+    semester_code: str
+    grade: str
+    value: float | None
+    passed: bool
+    preliminary: bool
+    ects: float | None
+    graded_on: date | None
+    subject_id: int | None
+
+
+class SemesterSummaryOut(BaseModel):
+    code: str
+    name: str
+    ects: float
+    average: float | None
+    count: int
+
+
+class GradesOut(BaseModel):
+    grades: list[GradeOut]
+    ects_passed: float
+    average: float | None
+    semesters: list[SemesterSummaryOut]
+
+
+class CourseFileOut(BaseModel):
+    id: int
+    course_id: int | None
+    name: str
+    section: str
+    url: str
+    outcome: str
+    document_id: int | None
+
+
+CourseOut.model_rebuild()

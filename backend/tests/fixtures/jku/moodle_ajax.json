@@ -1,0 +1,18 @@
+{
+  "courses": {"error": false, "data": {"courses": [
+    {"id": 501, "shortname": "2026W363040", "fullname": "363.040, KV Machine Learning Basics, Ada Beispiel, 2026W", "viewurl": "https://moodle.jku.at/course/view.php?id=501"},
+    {"id": 502, "shortname": "2026W335014/5/22/23", "fullname": "335.014/5/22/23, UE / VL Signale und Systeme, 2026W", "viewurl": "https://moodle.jku.at/course/view.php?id=502"},
+    {"id": 503, "shortname": "2026W359001-4", "fullname": "359.001-4, VL Technische Mechanik 1, 2026W", "viewurl": "https://moodle.jku.at/course/view.php?id=503"},
+    {"id": 90, "shortname": "sok_board", "fullname": "Schwarzes Brett", "viewurl": "https://moodle.jku.at/course/view.php?id=90"}
+  ]}},
+  "actions": {"error": false, "data": {"events": [
+    {"id": 7001, "name": "Übung 5 ist fällig", "modulename": "assign", "eventtype": "due", "timesort": {T1}, "timestart": {T1}, "timeduration": 0, "url": "https://moodle.jku.at/mod/assign/view.php?id=9001", "course": {"id": 501}, "isactionevent": true, "activitystr": "Aufgabe ist fällig"},
+    {"id": 7002, "name": "Quiz 3 schließt", "modulename": "quiz", "eventtype": "close", "timesort": {T2}, "timestart": {T2}, "timeduration": 0, "url": "https://moodle.jku.at/mod/quiz/view.php?id=9002", "course": {"id": 503}, "isactionevent": true}
+  ]}},
+  "upcoming": {"error": false, "data": {"events": [
+    {"id": 7002, "name": "Quiz 3 schließt", "modulename": "quiz", "eventtype": "close", "timesort": {T2}, "timestart": {T2}, "timeduration": 0, "url": "https://moodle.jku.at/mod/quiz/view.php?id=9002", "course": {"id": 503}, "isactionevent": true},
+    {"id": 7003, "name": "Zoom VL", "modulename": "zoom", "eventtype": "zoom", "timesort": {T1}, "timestart": {T1}, "timeduration": 5400, "url": "https://moodle.jku.at/mod/zoom/view.php?id=1", "course": {"id": 502}},
+    {"id": 7004, "name": "Tutorium Prüfungsvorbereitung", "modulename": null, "eventtype": "course", "timesort": {T2}, "timestart": {T2}, "timeduration": 3600, "url": "https://moodle.jku.at/calendar/view.php", "course": {"id": 501}, "isactionevent": false}
+  ]}},
+  "state_501": {"error": false, "data": "{\"course\":{\"id\":\"501\"},\"section\":[{\"id\":\"11\",\"title\":\"Unterlagen\"}],\"cm\":[{\"id\":\"8001\",\"name\":\"Folien Woche 1\",\"module\":\"resource\",\"url\":\"https://moodle.jku.at/mod/resource/view.php?id=8001\",\"sectionid\":\"11\",\"uservisible\":true},{\"id\":\"8002\",\"name\":\"Beispielcode\",\"module\":\"resource\",\"url\":\"https://moodle.jku.at/mod/resource/view.php?id=8002\",\"sectionid\":\"11\",\"uservisible\":true},{\"id\":\"8003\",\"name\":\"Forum\",\"module\":\"forum\",\"url\":\"https://moodle.jku.at/mod/forum/view.php?id=8003\",\"sectionid\":\"11\",\"uservisible\":true}]}"}
+}

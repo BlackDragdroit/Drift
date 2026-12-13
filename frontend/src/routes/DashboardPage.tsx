@@ -9,6 +9,7 @@ import { StatusDot } from '@/components/StatusControl'
 import { Button } from '@/components/ui/button'
 import { Badge, Difficulty, EmptyState, ProgressBar, Spinner } from '@/components/ui/misc'
 import { ExerciseDialog } from '@/features/exercises/ExerciseDialog'
+import { StudyDeadlines } from '@/features/study/StudyDeadlines'
 import { RESULT_COLOR } from '@/features/exercises/ExerciseRow'
 import { t } from '@/i18n'
 import { cn, formatDate, formatMinutes } from '@/lib/utils'
@@ -126,6 +127,7 @@ export function DashboardPage() {
 
             <aside className="space-y-5">
               <StreakCard streak={data.streak} />
+              <StudyDeadlines />
               {(data.flashcards_due > 0 || data.flashcards_new > 0) && (
                 <Link to="/review" className="card flex items-center gap-3 p-4 transition-colors hover:border-line-strong">
                   <Layers className="h-5 w-5 text-fg-muted" />

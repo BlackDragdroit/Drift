@@ -64,6 +64,8 @@ class Course(TimestampMixin, Base):
     source: Mapped[str] = mapped_column(String(16), default="manual", nullable=False)
     external_id: Mapped[str] = mapped_column(String(128), default="", nullable=False)
     archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # The learner chose the subject link (or chose none); the sync no longer guesses it.
+    subject_locked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     semester: Mapped[Semester | None] = relationship()
 
@@ -91,6 +93,8 @@ class StudyEvent(TimestampMixin, Base):
     url: Mapped[str] = mapped_column(Text, default="", nullable=False)
     detail: Mapped[str] = mapped_column(Text, default="", nullable=False)
     done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # "registered" for an exam the learner is signed up for in KUSSS.
+    status: Mapped[str] = mapped_column(String(16), default="", nullable=False)
     source: Mapped[str] = mapped_column(String(16), default="manual", nullable=False)
     external_id: Mapped[str] = mapped_column(String(128), default="", nullable=False)
 
@@ -114,8 +118,37 @@ class Grade(TimestampMixin, Base):
     value: Mapped[float | None] = mapped_column(Float, nullable=True)
     ects: Mapped[float | None] = mapped_column(Float, nullable=True)
     graded_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    passed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    preliminary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     source: Mapped[str] = mapped_column(String(16), default="manual", nullable=False)
     external_id: Mapped[str] = mapped_column(String(128), default="", nullable=False)
+
+
+class SyncedFile(TimestampMixin, Base):
+    """A file in a Moodle course, listed by the sync; `document_id` once the learner added it."""
+
+    __tablename__ = "synced_files"
+    __table_args__ = (
+        UniqueConstraint("user_id", "source", "external_id", name="uq_synced_file_ext"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    course_id: Mapped[int | None] = mapped_column(
+        ForeignKey("courses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    document_id: Mapped[int | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="SET NULL"), nullable=True
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    url: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    section: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    # listed | imported | duplicate (already a document) | not_pdf | too_large
+    outcome: Mapped[str] = mapped_column(String(16), nullable=False)
+    source: Mapped[str] = mapped_column(String(16), default="moodle", nullable=False)
+    external_id: Mapped[str] = mapped_column(String(128), nullable=False)
 
 
 class Registration(TimestampMixin, Base):

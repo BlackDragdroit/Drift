@@ -1,4 +1,4 @@
-import { Dumbbell, Ellipsis, Home, Layers, Library, LogOut, Monitor, Moon, Plus, Search, Settings, Sun, Upload } from 'lucide-react'
+import { Dumbbell, Ellipsis, GraduationCap, Home, Layers, Library, LogOut, Monitor, Moon, Plus, Search, Settings, Sun, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 
@@ -92,6 +92,7 @@ function Sidebar({ onImport, onSearch }: { onImport: () => void; onSearch: () =>
         <SideLink to="/subjects" icon={<Library className="h-4 w-4" />} label={t('nav.subjects')} end />
         <SideLink to="/practice" icon={<Dumbbell className="h-4 w-4" />} label={t('practice.title')} />
         <SideLink to="/review" icon={<Layers className="h-4 w-4" />} label={t('cards.title')} />
+        <SideLink to="/study" icon={<GraduationCap className="h-4 w-4" />} label={t('nav.study')} />
       </nav>
       <div className="mt-6 flex items-center justify-between pr-3 pl-4 text-xs text-fg-subtle">
         <span>{t('nav.subjects')}</span>
@@ -180,6 +181,12 @@ export function UserMenu({ children, align = 'start', onImport, onSearch }: { ch
           <DropdownItem onSelect={onSearch}>
             <Search className="h-4 w-4" />
             {t('common.search')}
+          </DropdownItem>
+        )}
+        {onSearch && (
+          <DropdownItem onSelect={() => navigate('/study')}>
+            <GraduationCap className="h-4 w-4" />
+            {t('nav.study')}
           </DropdownItem>
         )}
         {onImport && (

@@ -55,3 +55,13 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 def load_fixture(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+@pytest.fixture(autouse=True)
+def _no_real_jku_login(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never open a browser or talk to JKU."""
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("A test tried a real JKU login.")
+
+    monkeypatch.setattr("app.services.jku.client.browser_login", refuse)

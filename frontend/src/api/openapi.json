@@ -4031,6 +4031,401 @@
     }
    }
   },
+  "/api/study/status": {
+   "get": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Get Status",
+    "operationId": "get_status_api_study_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudyStatusOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/courses": {
+   "get": {
+    "tags": [
+     "study"
+    ],
+    "summary": "List Courses",
+    "operationId": "list_courses_api_study_courses_get",
+    "parameters": [
+     {
+      "name": "include_archived",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Archived"
+      }
+     },
+     {
+      "name": "subject_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CourseOut"
+         },
+         "title": "Response List Courses Api Study Courses Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/courses/{course_id}": {
+   "patch": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Link Course",
+    "operationId": "link_course_api_study_courses__course_id__patch",
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CourseLinkIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CourseOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/courses/{course_id}/files": {
+   "get": {
+    "tags": [
+     "study"
+    ],
+    "summary": "List Files",
+    "operationId": "list_files_api_study_courses__course_id__files_get",
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Course Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CourseFileOut"
+         },
+         "title": "Response List Files Api Study Courses  Course Id  Files Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/files/{file_id}/import": {
+   "post": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Import File",
+    "description": "Download the file from Moodle and add it to the linked subject's documents.",
+    "operationId": "import_file_api_study_files__file_id__import_post",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "File Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CourseFileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/events": {
+   "get": {
+    "tags": [
+     "study"
+    ],
+    "summary": "List Events",
+    "operationId": "list_events_api_study_events_get",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 400,
+       "minimum": 1,
+       "default": 30,
+       "title": "Days"
+      }
+     },
+     {
+      "name": "past_days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 60,
+       "minimum": 0,
+       "default": 0,
+       "title": "Past Days"
+      }
+     },
+     {
+      "name": "include_lectures",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Lectures"
+      }
+     },
+     {
+      "name": "include_done",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Done"
+      }
+     },
+     {
+      "name": "subject_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/StudyEventOut"
+         },
+         "title": "Response List Events Api Study Events Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/events/{event_id}": {
+   "patch": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Patch Event",
+    "operationId": "patch_event_api_study_events__event_id__patch",
+    "parameters": [
+     {
+      "name": "event_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Event Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StudyEventPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudyEventOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/grades": {
+   "get": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Get Grades",
+    "operationId": "get_grades_api_study_grades_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GradesOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/files/{path}": {
    "get": {
     "tags": [
@@ -4300,6 +4695,201 @@
      "accounts"
     ],
     "title": "ConnectionsOut"
+   },
+   "CourseFileOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "course_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "section": {
+      "type": "string",
+      "title": "Section"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "outcome": {
+      "type": "string",
+      "title": "Outcome"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "course_id",
+     "name",
+     "section",
+     "url",
+     "outcome",
+     "document_id"
+    ],
+    "title": "CourseFileOut"
+   },
+   "CourseLinkIn": {
+    "properties": {
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subject_id"
+    ],
+    "title": "CourseLinkIn"
+   },
+   "CourseOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "lva_number": {
+      "type": "string",
+      "title": "Lva Number"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "ects": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ects"
+     },
+     "semester_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Semester Code"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "subject_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Name"
+     },
+     "subject_locked": {
+      "type": "boolean",
+      "title": "Subject Locked"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "moodle_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Moodle Url"
+     },
+     "archived": {
+      "type": "boolean",
+      "title": "Archived"
+     },
+     "file_count": {
+      "type": "integer",
+      "title": "File Count",
+      "default": 0
+     },
+     "next_event": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StudyEventOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "lva_number",
+     "title",
+     "kind",
+     "ects",
+     "semester_code",
+     "subject_id",
+     "subject_name",
+     "subject_locked",
+     "url",
+     "moodle_url",
+     "archived"
+    ],
+    "title": "CourseOut"
    },
    "CropRequest": {
     "properties": {
@@ -6240,6 +6830,139 @@
      "prompt"
     ],
     "title": "GenerationPromptOut"
+   },
+   "GradeOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "lva_number": {
+      "type": "string",
+      "title": "Lva Number"
+     },
+     "semester_code": {
+      "type": "string",
+      "title": "Semester Code"
+     },
+     "grade": {
+      "type": "string",
+      "title": "Grade"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "passed": {
+      "type": "boolean",
+      "title": "Passed"
+     },
+     "preliminary": {
+      "type": "boolean",
+      "title": "Preliminary"
+     },
+     "ects": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ects"
+     },
+     "graded_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Graded On"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "lva_number",
+     "semester_code",
+     "grade",
+     "value",
+     "passed",
+     "preliminary",
+     "ects",
+     "graded_on",
+     "subject_id"
+    ],
+    "title": "GradeOut"
+   },
+   "GradesOut": {
+    "properties": {
+     "grades": {
+      "items": {
+       "$ref": "#/components/schemas/GradeOut"
+      },
+      "type": "array",
+      "title": "Grades"
+     },
+     "ects_passed": {
+      "type": "number",
+      "title": "Ects Passed"
+     },
+     "average": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average"
+     },
+     "semesters": {
+      "items": {
+       "$ref": "#/components/schemas/SemesterSummaryOut"
+      },
+      "type": "array",
+      "title": "Semesters"
+     }
+    },
+    "type": "object",
+    "required": [
+     "grades",
+     "ects_passed",
+     "average",
+     "semesters"
+    ],
+    "title": "GradesOut"
    },
    "HTTPValidationError": {
     "properties": {
@@ -8758,6 +9481,46 @@
     ],
     "title": "SearchHitOut"
    },
+   "SemesterSummaryOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "ects": {
+      "type": "number",
+      "title": "Ects"
+     },
+     "average": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "ects",
+     "average",
+     "count"
+    ],
+    "title": "SemesterSummaryOut"
+   },
    "SessionOut": {
     "properties": {
      "id": {
@@ -8958,6 +9721,206 @@
      "days"
     ],
     "title": "StreakOut"
+   },
+   "StudyEventOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "location": {
+      "type": "string",
+      "title": "Location"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     },
+     "done": {
+      "type": "boolean",
+      "title": "Done"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "course_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Id"
+     },
+     "course_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Title"
+     },
+     "lva_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lva Number"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "starts_at",
+     "ends_at",
+     "location",
+     "url",
+     "detail",
+     "done",
+     "status",
+     "source",
+     "course_id",
+     "course_title",
+     "lva_number",
+     "subject_id"
+    ],
+    "title": "StudyEventOut"
+   },
+   "StudyEventPatch": {
+    "properties": {
+     "done": {
+      "type": "boolean",
+      "title": "Done"
+     }
+    },
+    "type": "object",
+    "required": [
+     "done"
+    ],
+    "title": "StudyEventPatch"
+   },
+   "StudyStatusOut": {
+    "properties": {
+     "available": {
+      "type": "boolean",
+      "title": "Available"
+     },
+     "connected": {
+      "type": "boolean",
+      "title": "Connected"
+     },
+     "account_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Status"
+     },
+     "problems": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Problems"
+     },
+     "last_ok_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Ok At"
+     },
+     "running": {
+      "type": "boolean",
+      "title": "Running"
+     },
+     "last_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SyncRunOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "available",
+     "connected",
+     "account_status",
+     "problems",
+     "last_ok_at",
+     "running",
+     "last_run"
+    ],
+    "title": "StudyStatusOut"
    },
    "SubjectCreate": {
     "properties": {

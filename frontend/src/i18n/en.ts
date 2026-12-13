@@ -1,7 +1,7 @@
 /** All UI strings live here so a second language (e.g. `de.ts`) can be added later. */
 export const en = {
   app: { name: 'Drift', tagline: 'Your plans, your pace.' },
-  nav: { home: 'Home', subjects: 'Subjects', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System', main: 'Main' },
+  nav: { home: 'Home', subjects: 'Subjects', study: 'Studies', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System', main: 'Main' },
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', close: 'Close', back: 'Back', create: 'Create',
     loading: 'Loading…', error: 'Something went wrong.', retry: 'Retry', copy: 'Copy', copied: 'Copied!', search: 'Search',
@@ -127,6 +127,22 @@ export const en = {
     add: 'Add card', front: 'Front', back: 'Back', generate: 'Generate cards', generating: 'Generating…', generated: '{n} cards generated', count: 'How many', edit: 'Edit card', delete: 'Delete card',
     reviewNode: 'Review this topic', reviewAll: 'Review all due', retrievability: 'recall {p}%', source: { plan: 'from plan', manual: 'yours', generated: 'AI' },
   },
+  study: {
+    title: 'Studies', subtitle: '{semester} · synced {when}', neverSynced: 'Not synced yet', syncNow: 'Sync now', syncing: 'Syncing…',
+    notConnected: 'Connect your JKU account', notConnectedHint: 'Drift reads your courses, timetable, exam dates and grades from KUSSS, and deadlines and new PDFs from Moodle. It only reads; registering is a separate step you confirm.',
+    openSettings: 'Open settings', off: 'Connections are off on this server (CREDENTIALS_KEY is not set).',
+    problems: 'The last sync had problems', comingUp: 'Coming up', nothingComingUp: 'No exams or deadlines in the next {n} days.',
+    showLectures: 'Show lectures', today: 'Today', tomorrow: 'Tomorrow',
+    kind: { exam: 'Exam', deadline: 'Deadline', lecture: 'Lecture', other: 'Event' },
+    registered: 'Registered', notRegistered: 'Not registered', markDone: 'Mark as done', markOpen: 'Mark as open', open: 'Open',
+    courses: 'Courses', noCourses: 'No courses for this semester yet.', subject: 'Subject', noSubject: 'No subject', next: 'Next: {when}',
+    linkHint: 'Linked courses set the exam date on the subject’s plans, and their Moodle PDFs can be added to the subject’s documents.',
+    ects: '{n} ECTS', moodle: 'Moodle', kusss: 'KUSSS',
+    grades: 'Grades', noGrades: 'No grades yet.', ectsPassed: 'ECTS passed', average: 'Average', averageHint: 'ECTS-weighted, passed final grades',
+    preliminary: 'Preliminary', failed: 'Failed', allGrades: 'All grades ({n})',
+    deadlinesCard: 'Deadlines', allDates: 'All dates',
+    files: 'Files ({n})', addToDocuments: 'Add to documents', inDocuments: 'In documents', notPdf: 'Not a PDF', filesLinkFirst: 'Link the course to a subject to add PDFs to its documents.',
+  },
   lh: {
     title: 'LearnHarness', plan: 'Plan with LearnHarness', learn: 'Learn with LearnHarness', practice: 'Practise',
     planHint: 'LearnHarness asks what you already know, then builds a dependency map of the subject. You answer in LearnHarness; the finished map comes back here as a plan you can preview and import.',
@@ -152,7 +168,7 @@ export const en = {
     connections: 'Connections', connectionsHint: 'Drift signs in to these services for you to sync courses, material, deadlines and grades. The password is stored encrypted on the server and never shown again.',
     connectionsOff: 'Connections are off on this server. Set CREDENTIALS_KEY (at least 32 random characters) in the environment and restart.',
     username: 'Username', passwordKeep: 'Stored, leave empty to keep', save: 'Save', remove: 'Remove', removeConfirm: 'Remove the stored login for {name}?',
-    status: { ok: 'Working', error: 'Last sign-in failed', untested: 'Not used yet' }, lastOk: 'last worked {date}',
+    status: { ok: 'Working', warning: 'Working, with problems', error: 'Last sign-in failed', untested: 'Not used yet' }, lastOk: 'last worked {date}',
     notifications: 'Notifications', notificationsHint: 'Get notified on this device when registrations open, new material arrives or a deadline is close.',
     notificationsOn: 'On for this device', notificationsEnable: 'Turn on for this device', notificationsDisable: 'Turn off', notificationsTest: 'Send a test',
     notificationsBlocked: 'Notifications are blocked for this site in the browser settings.', notificationsUnsupported: 'This browser does not support push notifications. On iPhone, install Drift to the home screen first.',

@@ -1300,6 +1300,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Status */
+        get: operations["get_status_api_study_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Courses */
+        get: operations["list_courses_api_study_courses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Link Course */
+        patch: operations["link_course_api_study_courses__course_id__patch"];
+        trace?: never;
+    };
+    "/api/study/courses/{course_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Files */
+        get: operations["list_files_api_study_courses__course_id__files_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/files/{file_id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import File
+         * @description Download the file from Moodle and add it to the linked subject's documents.
+         */
+        post: operations["import_file_api_study_files__file_id__import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_api_study_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Event */
+        patch: operations["patch_event_api_study_events__event_id__patch"];
+        trace?: never;
+    };
+    "/api/study/grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Grades */
+        get: operations["get_grades_api_study_grades_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/files/{path}": {
         parameters: {
             query?: never;
@@ -1410,6 +1549,61 @@ export interface components {
             };
             /** Accounts */
             accounts: components["schemas"]["ExternalAccountOut"][];
+        };
+        /** CourseFileOut */
+        CourseFileOut: {
+            /** Id */
+            id: number;
+            /** Course Id */
+            course_id: number | null;
+            /** Name */
+            name: string;
+            /** Section */
+            section: string;
+            /** Url */
+            url: string;
+            /** Outcome */
+            outcome: string;
+            /** Document Id */
+            document_id: number | null;
+        };
+        /** CourseLinkIn */
+        CourseLinkIn: {
+            /** Subject Id */
+            subject_id: number | null;
+        };
+        /** CourseOut */
+        CourseOut: {
+            /** Id */
+            id: number;
+            /** Lva Number */
+            lva_number: string;
+            /** Title */
+            title: string;
+            /** Kind */
+            kind: string;
+            /** Ects */
+            ects: number | null;
+            /** Semester Code */
+            semester_code: string | null;
+            /** Subject Id */
+            subject_id: number | null;
+            /** Subject Name */
+            subject_name: string | null;
+            /** Subject Locked */
+            subject_locked: boolean;
+            /** Url */
+            url: string;
+            /** Moodle Url */
+            moodle_url: string | null;
+            /** Archived */
+            archived: boolean;
+            /**
+             * File Count
+             * @default 0
+             */
+            file_count: number;
+            next_event?: components["schemas"]["StudyEventOut"] | null;
         };
         /** CropRequest */
         CropRequest: {
@@ -2065,6 +2259,42 @@ export interface components {
         GenerationPromptOut: {
             /** Prompt */
             prompt: string;
+        };
+        /** GradeOut */
+        GradeOut: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Lva Number */
+            lva_number: string;
+            /** Semester Code */
+            semester_code: string;
+            /** Grade */
+            grade: string;
+            /** Value */
+            value: number | null;
+            /** Passed */
+            passed: boolean;
+            /** Preliminary */
+            preliminary: boolean;
+            /** Ects */
+            ects: number | null;
+            /** Graded On */
+            graded_on: string | null;
+            /** Subject Id */
+            subject_id: number | null;
+        };
+        /** GradesOut */
+        GradesOut: {
+            /** Grades */
+            grades: components["schemas"]["GradeOut"][];
+            /** Ects Passed */
+            ects_passed: number;
+            /** Average */
+            average: number | null;
+            /** Semesters */
+            semesters: components["schemas"]["SemesterSummaryOut"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2895,6 +3125,19 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** SemesterSummaryOut */
+        SemesterSummaryOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Ects */
+            ects: number;
+            /** Average */
+            average: number | null;
+            /** Count */
+            count: number;
+        };
         /** SessionOut */
         SessionOut: {
             /** Id */
@@ -2953,6 +3196,63 @@ export interface components {
             minutes_today: number;
             /** Days */
             days: string[];
+        };
+        /** StudyEventOut */
+        StudyEventOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Location */
+            location: string;
+            /** Url */
+            url: string;
+            /** Detail */
+            detail: string;
+            /** Done */
+            done: boolean;
+            /** Status */
+            status: string;
+            /** Source */
+            source: string;
+            /** Course Id */
+            course_id: number | null;
+            /** Course Title */
+            course_title: string | null;
+            /** Lva Number */
+            lva_number: string | null;
+            /** Subject Id */
+            subject_id: number | null;
+        };
+        /** StudyEventPatch */
+        StudyEventPatch: {
+            /** Done */
+            done: boolean;
+        };
+        /** StudyStatusOut */
+        StudyStatusOut: {
+            /** Available */
+            available: boolean;
+            /** Connected */
+            connected: boolean;
+            /** Account Status */
+            account_status: string | null;
+            /** Problems */
+            problems: string[];
+            /** Last Ok At */
+            last_ok_at: string | null;
+            /** Running */
+            running: boolean;
+            last_run: components["schemas"]["SyncRunOut"] | null;
         };
         /** SubjectCreate */
         SubjectCreate: {
@@ -5985,6 +6285,245 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_status_api_study_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyStatusOut"];
+                };
+            };
+        };
+    };
+    list_courses_api_study_courses_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+                subject_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_course_api_study_courses__course_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourseLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_files_api_study_courses__course_id__files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseFileOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_file_api_study_files__file_id__import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseFileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_events_api_study_events_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                past_days?: number;
+                include_lectures?: boolean;
+                include_done?: boolean;
+                subject_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_event_api_study_events__event_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyEventPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_grades_api_study_grades_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradesOut"];
                 };
             };
         };

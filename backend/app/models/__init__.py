@@ -6,7 +6,7 @@ from app.models.formula import FormulaEntry
 from app.models.learnharness import LhSession
 from app.models.plan import Flashcard, NodePrerequisite, NodeProgress, Note, Plan, PlanNode
 from app.models.review import FlashcardReview
-from app.models.study import Course, Grade, Registration, Semester, StudyEvent
+from app.models.study import Course, Grade, Registration, Semester, StudyEvent, SyncedFile
 from app.models.subject import Subject
 from app.models.user import User, UserSession
 
@@ -35,6 +35,7 @@ __all__ = [
     "Registration",
     "Semester",
     "StudyEvent",
+    "SyncedFile",
     "StudySession",
     "Subject",
     "SyncRun",

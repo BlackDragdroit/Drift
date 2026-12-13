@@ -17,6 +17,7 @@ from app.api import (
     push,
     search,
     sessions,
+    study,
     subjects,
     system,
     tasks,
@@ -42,6 +43,7 @@ for module in (
     tasks,
     push,
     learnharness,
+    study,
     files,
 ):
     api_router.include_router(module.router)

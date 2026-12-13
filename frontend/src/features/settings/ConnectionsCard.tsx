@@ -10,7 +10,7 @@ import { cn, parseUtc } from '@/lib/utils'
 
 import { Card } from './parts'
 
-const statusTone: Record<string, string> = { ok: 'text-positive', error: 'text-negative', untested: 'text-fg-muted' }
+const statusTone: Record<string, string> = { ok: 'text-positive', warning: 'text-warning', error: 'text-negative', untested: 'text-fg-muted' }
 
 export function ConnectionsCard() {
   const { data } = useConnections()
@@ -50,7 +50,9 @@ function ConnectionForm({ provider, name, account }: { provider: string; name: s
           </span>
         )}
       </div>
-      {account?.status === 'error' && account.last_error && <p className="text-xs text-negative">{account.last_error}</p>}
+      {account?.last_error && (account.status === 'error' || account.status === 'warning') && (
+        <p className={cn('text-xs whitespace-pre-line', account.status === 'error' ? 'text-negative' : 'text-fg-muted')}>{account.last_error}</p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t('settings.username')}>
           <Input autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="k12345678" />

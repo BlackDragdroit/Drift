@@ -35,6 +35,8 @@
 | `app/services/extraction.py` | Claude extraction: output schema (`ChunkOut`), system/user prompts, forced tool call, validation retry, chunk planning, stitching, draft building, cost table |
 | `app/services/jobs.py` | In-process job runner (`JobRunner`), `run_extraction`, startup recovery |
 | `app/services/schedule.py` | Stateless scheduler: remaining topics in prerequisite order spread over the days until the exam, capacity-aware |
+| `app/services/jku/` | JKU sync: `client.py` (browser login, HTTP session, KUSSS allowlist), `kusss.py` / `moodle.py` (parsers), `sync.py` (writes courses, events, grades, file lists; on-demand file import; scheduler task `jku_sync`) |
+| `app/services/study.py`, `app/api/study.py` | Studies read side: courses + subject links, dates, grades summary |
 | `app/services/activity.py` | Activity log, streaks, weak spots, study sessions |
 | `app/services/practice.py` | Practice queue (filters, random / sequential / exam mix) |
 | `app/services/search.py` | FTS5 index maintenance + search |
@@ -71,6 +73,7 @@ without HTTP.
 | `src/routes/PracticePage.tsx` | Practice setup → timed session with keyboard shortcuts → summary |
 | `src/features/plans/ScheduleView.tsx` | Schedule tab (pacing meters, day groups) |
 | `src/components/CommandPalette.tsx`, `StudyTimer.tsx` | Ctrl+K palette with live search + actions, shortcut sheet, floating study-timer pill |
+| `src/routes/StudyPage.tsx`, `src/features/study/`, `src/api/study.ts` | Studies page (coming up, grades, courses), deadlines card on dashboard and subject page |
 | `src/api/learning.ts` | Hooks for schedule, dashboard v2, practice queue, search, study sessions |
 | `src/features/subjects/` | Subject dialog + icon set |
 | `src/features/learnharness/` | Subject-page section (start a planning session, import the finished map) and the topic panel's Learn/Practise buttons |

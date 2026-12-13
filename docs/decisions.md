@@ -296,3 +296,42 @@ Drift about every request, and the LearnHarness host gets its own host-only cook
 redirect with a one-time token (Traefik passes the auth server's non-2xx answer, `Set-Cookie`
 included, to the browser). Both are Fernet-encrypted references to the Drift session, so logout
 closes LearnHarness too. Drift's own calls use a service header derived from `SECRET_KEY`.
+
+## 2026-12-12 — Study hub, phase 3: reading KUSSS and Moodle
+
+- **Login in a real browser, reading over plain HTTP.** JKU's SSO runs a JavaScript device check,
+  so the login happens in headless Chromium (Playwright) exactly as in any browser; nothing is
+  faked. The capture spike showed the resulting cookies work for plain HTTP on KUSSS and for
+  Moodle's web AJAX, so the browser is used for the login only. Cookies are kept in memory and
+  reused until a page says the session ended, then one new login. Chromium lives in Drift's
+  image (`playwright install --only-shell`), not in a separate container: one login every few
+  hours does not justify another service, and the password never crosses a network.
+- **Read only, with an allowlist.** The KUSSS client opens a fixed set of read pages; anything
+  else (registrations, and `disenroll-study.action`, which leaves the degree programme) is
+  refused in code and covered by a test.
+- **A wrong password stops the schedule.** After JKU rejects the login, the task skips until a new
+  password is saved: repeated failed logins could lock the JKU account.
+- **Sources.** Courses from "Meine LVAs"; timetable and exam dates from the personal KUSSS iCal
+  subscription (clean UIDs and time zones, more robust than the timetable HTML; the learner
+  creates the subscription once in KUSSS, Drift never does); registered exams from the exam list;
+  grades from "Leistungsnachweis". Moodle: enrolled courses, action events (deadlines) and the
+  upcoming view, course contents for files. Zoom/BBB slots are skipped (KUSSS has the timetable).
+- **Matching.** Moodle shortnames carry semester and LVA numbers (`2026W335014/5/22`,
+  `2026W359002-4`); that is the key to KUSSS courses. Courses are linked to a Drift subject by a
+  conservative title match (one clear winner or none); a link the learner sets or removes is
+  never guessed again (`subject_locked`).
+- **What a link does.** A registered exam sets the date on the subject's plans that have none (or
+  a past one); it never overrides a date the learner set.
+- **Moodle files are listed, not mirrored.** The sync lists each course's files (section, name,
+  link to Moodle); a PDF becomes a subject document only when the learner clicks "Add to
+  documents" (needs a linked subject; content-addressed, so manual uploads are not duplicated).
+  Downloading everything by default filled subjects with material nobody asked for, and the real
+  test showed Moodle does not hand out every file the same way.
+- **Failure is per step.** Each step parses before it writes; a step that fails is rolled back
+  and reported ("Working, with problems"), the others still run. Parsers are tested against
+  hand-written, anonymised fixtures in `tests/fixtures/jku/`.
+- **No notification flood.** News (new exam date, moved exam, new grade, new deadline, new files on Moodle)
+  is pushed only from the second successful sync on.
+- **Not yet:** Moodle folders (`mod/folder`), announcements, a degree-plan view against the
+  curriculum. Registrations (writing to KUSSS) are phase 4.
+

@@ -135,3 +135,20 @@ scheduler.register(
         "Removes expired logins and sync-log entries older than 30 days.",
     )
 )
+
+
+def jku_sync(db: Session) -> dict[str, Any]:
+    from app.services.jku.sync import task
+
+    return task(db)
+
+
+scheduler.register(
+    Task(
+        "jku_sync",
+        timedelta(hours=6),
+        jku_sync,
+        "Reads courses, dates, exams and grades from KUSSS, and deadlines and new PDFs from "
+        "Moodle.",
+    )
+)

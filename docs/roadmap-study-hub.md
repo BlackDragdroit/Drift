@@ -154,6 +154,11 @@ LearnHarness plugin (see decisions, 2026-12-12). Not yet: course PDFs readable b
 
 ## Phase 3: JKU sync (read)
 
+**Status (2026-12-12): built.** Task `jku_sync` (every 6 h, or "Sync now" on the Studies page):
+courses, timetable and exam dates (KUSSS iCal), registered exams, grades with ECTS and average,
+Moodle deadlines and file lists (PDFs added to a subject on demand). Studies page, deadlines on the dashboard and the
+subject page. See decisions, 2026-12-12. Not yet: Moodle folders and announcements.
+
 - **Login service.** SSO session handling, re-login on expiry, low request rate, clear error when
   the password changed.
 - **KUSSS → Drift.** Current-semester courses become (or link to) Drift subjects; timetable and

@@ -1,0 +1,204 @@
+"""Read side of the study hub: courses, dates and grades as the API shows them."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session
+
+from app.models.base import utcnow
+from app.models.study import Course, Grade, Semester, StudyEvent, SyncedFile
+from app.models.subject import Subject
+from app.models.user import User
+from app.schemas.api import (
+    CourseOut,
+    GradeOut,
+    GradesOut,
+    SemesterSummaryOut,
+    StudyEventOut,
+)
+from app.services.jku.sync import _semester_name
+
+TASK = "jku_sync"
+MOODLE_COURSE = "https://moodle.jku.at/course/view.php?id={}"
+
+
+def event_out(e: StudyEvent, course: Course | None) -> StudyEventOut:
+    return StudyEventOut(
+        id=e.id,
+        kind=e.kind,
+        title=e.title,
+        starts_at=e.starts_at,
+        ends_at=e.ends_at,
+        location=e.location,
+        url=e.url,
+        detail=e.detail,
+        done=e.done,
+        status=e.status,
+        source=e.source,
+        course_id=course.id if course else None,
+        course_title=course.title if course else None,
+        lva_number=course.lva_number if course else None,
+        subject_id=course.subject_id if course else None,
+    )
+
+
+def course_out(
+    db: Session, c: Course, next_event: StudyEvent | None = None, file_count: int | None = None
+) -> CourseOut:
+    subject = db.get(Subject, c.subject_id) if c.subject_id else None
+    sem = db.get(Semester, c.semester_id) if c.semester_id else None
+    return CourseOut(
+        id=c.id,
+        lva_number=c.lva_number,
+        title=c.title,
+        kind=c.kind,
+        ects=c.ects,
+        semester_code=sem.code if sem else None,
+        subject_id=c.subject_id,
+        subject_name=subject.name if subject else None,
+        subject_locked=c.subject_locked,
+        url=c.url,
+        moodle_url=MOODLE_COURSE.format(c.moodle_course_id) if c.moodle_course_id else None,
+        archived=c.archived,
+        file_count=file_count
+        if file_count is not None
+        else db.scalar(select(func.count()).where(SyncedFile.course_id == c.id)) or 0,
+        next_event=event_out(next_event, c) if next_event else None,
+    )
+
+
+def list_courses(
+    db: Session, user: User, *, include_archived: bool = False, subject_id: int | None = None
+) -> list[CourseOut]:
+    stmt = select(Course).where(Course.user_id == user.id)
+    if not include_archived:
+        stmt = stmt.where(Course.archived.is_(False))
+    if subject_id is not None:
+        stmt = stmt.where(Course.subject_id == subject_id)
+    courses = list(db.scalars(stmt.order_by(Course.title, Course.kind)))
+    now = utcnow()
+    upcoming: dict[int, StudyEvent] = {}
+    if courses:
+        for e in db.scalars(
+            select(StudyEvent)
+            .where(
+                StudyEvent.course_id.in_([c.id for c in courses]),
+                StudyEvent.starts_at >= now,
+                StudyEvent.done.is_(False),
+            )
+            .order_by(StudyEvent.starts_at)
+        ):
+            upcoming.setdefault(e.course_id or 0, e)
+    counts = dict(
+        db.execute(
+            select(SyncedFile.course_id, func.count())
+            .where(SyncedFile.user_id == user.id)
+            .group_by(SyncedFile.course_id)
+        ).all()
+    )
+    return [course_out(db, c, upcoming.get(c.id), counts.get(c.id, 0)) for c in courses]
+
+
+def list_files(db: Session, user: User, course_id: int) -> list[SyncedFile]:
+    return list(
+        db.scalars(
+            select(SyncedFile)
+            .where(SyncedFile.user_id == user.id, SyncedFile.course_id == course_id)
+            .order_by(SyncedFile.id)
+        )
+    )
+
+
+def link_course(db: Session, user: User, course_id: int, subject_id: int | None) -> Course:
+    course = db.get(Course, course_id)
+    if course is None or course.user_id != user.id:
+        raise LookupError("No such course.")
+    if subject_id is not None:
+        subject = db.get(Subject, subject_id)
+        if subject is None or subject.user_id != user.id:
+            raise LookupError("No such subject.")
+    course.subject_id, course.subject_locked = subject_id, True
+    db.commit()
+    db.refresh(course)
+    return course
+
+
+def list_events(
+    db: Session,
+    user: User,
+    *,
+    start: datetime,
+    end: datetime,
+    include_lectures: bool,
+    include_done: bool,
+    subject_id: int | None,
+) -> list[StudyEventOut]:
+    stmt = (
+        select(StudyEvent, Course)
+        .outerjoin(Course, Course.id == StudyEvent.course_id)
+        .where(
+            StudyEvent.user_id == user.id,
+            or_(StudyEvent.starts_at >= start, StudyEvent.ends_at >= start),
+            StudyEvent.starts_at <= end,
+        )
+        .order_by(StudyEvent.starts_at)
+    )
+    if not include_lectures:
+        stmt = stmt.where(StudyEvent.kind != "lecture")
+    if not include_done:
+        stmt = stmt.where(StudyEvent.done.is_(False))
+    if subject_id is not None:
+        stmt = stmt.where(Course.subject_id == subject_id)
+    return [event_out(e, c) for e, c in db.execute(stmt)]
+
+
+def _weighted(grades: list[Grade]) -> float | None:
+    rows = [(g.value, g.ects) for g in grades if g.value is not None and g.ects]
+    total = sum(e for _, e in rows)
+    return round(sum(v * e for v, e in rows) / total, 2) if total else None
+
+
+def grades_overview(db: Session, user: User) -> GradesOut:
+    rows = db.execute(
+        select(Grade, Course.subject_id)
+        .outerjoin(Course, Course.id == Grade.course_id)
+        .where(Grade.user_id == user.id)
+        .order_by(Grade.graded_on.desc())
+    ).all()
+    counted = [g for g, _ in rows if g.passed and not g.preliminary]
+    by_sem: dict[str, list[Grade]] = {}
+    for g in counted:
+        by_sem.setdefault(g.semester_code or "?", []).append(g)
+    semesters = [
+        SemesterSummaryOut(
+            code=code,
+            name=_semester_name(code),
+            ects=round(sum(g.ects or 0 for g in gs), 2),
+            average=_weighted(gs),
+            count=len(gs),
+        )
+        for code, gs in sorted(by_sem.items(), reverse=True)
+    ]
+    return GradesOut(
+        grades=[
+            GradeOut(
+                id=g.id,
+                title=g.title,
+                lva_number=g.lva_number,
+                semester_code=g.semester_code,
+                grade=g.grade,
+                value=g.value,
+                passed=g.passed,
+                preliminary=g.preliminary,
+                ects=g.ects,
+                graded_on=g.graded_on,
+                subject_id=sid,
+            )
+            for g, sid in rows
+        ],
+        ects_passed=round(sum(g.ects or 0 for g in counted), 2),
+        average=_weighted(counted),
+        semesters=semesters,
+    )

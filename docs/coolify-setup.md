@@ -52,7 +52,7 @@ plain, without quotes.
 |---|---|---|
 | `APP_PASSWORD` | a strong password | The single login password for the web app. |
 | `SECRET_KEY` | ≥ 32 random characters | Generate with `python -c "import secrets;print(secrets.token_urlsafe(48))"` or `openssl rand -base64 48`. Pick once and keep: it also encrypts the two-factor seed, so changing it turns two-factor login unusable until you run `python scripts/reset_two_factor.py` in the container. |
-| `CREDENTIALS_KEY` | ≥ 32 random characters, different from `SECRET_KEY` | Optional. Encrypts stored university logins (Settings → Connections); without it that feature is off. Changing it makes stored logins unreadable (enter them again). Generate like `SECRET_KEY`. |
+| `CREDENTIALS_KEY` | ≥ 32 random characters, different from `SECRET_KEY` | Optional. Encrypts stored university logins (Settings → Connections); without it that feature is off. With a JKU login saved, Drift syncs KUSSS and Moodle every 6 h (headless Chromium is in the image for the login). Changing it makes stored logins unreadable (enter them again). Generate like `SECRET_KEY`. |
 | `PUSH_CONTACT` | `mailto:you@example.com` | Optional. Contact sent to push services with notifications. |
 | `LEARNHARNESS_URL` | `https://lh.example.com` | Optional. Turns on the LearnHarness integration; setup in `docs/learnharness-setup.md`. |
 | `ANTHROPIC_API_KEY` | `sk-ant-…` | Optional but needed for PDF import / generation. |

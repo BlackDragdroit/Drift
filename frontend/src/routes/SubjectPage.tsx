@@ -10,6 +10,7 @@ import { DocumentsSection } from '@/features/documents/DocumentsSection'
 import { ExerciseDialog } from '@/features/exercises/ExerciseDialog'
 import { ExerciseRow } from '@/features/exercises/ExerciseRow'
 import { LearnHarnessSection } from '@/features/learnharness/LearnHarness'
+import { StudyDeadlines } from '@/features/study/StudyDeadlines'
 import { GenerationPromptDialog } from '@/features/plans/GenerationPromptDialog'
 import { ImportDialog } from '@/features/plans/ImportDialog'
 import { SubjectDialog } from '@/features/subjects/SubjectDialog'
@@ -141,6 +142,8 @@ export function SubjectPage() {
             </ul>
           )}
         </section>
+
+        <StudyDeadlines subjectId={subject.id} days={60} />
 
         <LearnHarnessSection subjectId={subject.id} />
 
