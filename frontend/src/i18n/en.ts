@@ -181,7 +181,7 @@ export const en = {
     f: { exam: 'Exam', course: 'Course', date: 'Date', place: 'Place', note: 'Note', programme: 'Study programme', opens: 'Opens', signoff: 'Sign-off until' },
   },
   lh: {
-    title: 'LearnHarness', plan: 'Plan with LearnHarness', learn: 'Learn with LearnHarness', practice: 'Practise',
+    material: 'Material: {n} of {total} PDFs', materialHint: 'LearnHarness gets the ticked PDFs to read. Unticked ones are not mentioned in this session.', title: 'LearnHarness', plan: 'Plan with LearnHarness', learn: 'Learn with LearnHarness', practice: 'Practise',
     planHint: 'LearnHarness asks what you already know, then builds a dependency map of the subject. You answer in LearnHarness; the finished map comes back here as a plan you can preview and import.',
     goal: 'Your goal (optional)', goalPlaceholder: 'e.g. pass the exam on 5 February, I am weak on Fourier transforms',
     learnGoalPlaceholder: 'e.g. I keep mixing up the conditions, start with examples',

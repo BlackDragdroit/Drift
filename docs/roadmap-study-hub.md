@@ -131,8 +131,8 @@ tables (they get filled and shown from Phase 3 on).
 **Status (2026-12-12): built.** Deployment image (`deploy/learnharness/`), access gate (forward-auth
 plus one-time handoff), "Plan with LearnHarness" with import through the normal preview, "Learn
 with LearnHarness" / "Practise" per topic. Drift pulls the result over HTTP instead of a
-LearnHarness plugin (see decisions, 2026-12-12). Not yet: course PDFs readable by LearnHarness
-(shared volume), topic status and flashcards flowing back from LearnHarness.
+LearnHarness plugin (see decisions, 2026-12-12). Course PDFs readable by LearnHarness, chosen per
+session (2026-12-14). Not yet: topic status and flashcards flowing back from LearnHarness.
 
 - **Deployment.** Second Coolify app (e.g. `lh.glaucus.at`), volume for `LH_DATA_DIR`, Drift's
   uploads mounted read-only so LearnHarness can read course PDFs by path.

@@ -36,6 +36,7 @@ New resource → Application → the Drift repository (same deploy key) →
 | Port | `3000` |
 | Domain | `https://lh.example.com` |
 | Persistent storage | volume → `/data` (sessions, settings, knowledge graph) |
+| Course PDFs | *Persistent storage → Directory mount*: source `/var/lib/docker/volumes/<drift-app-uuid>-learning-data/_data/uploads`, destination `/drift-docs` (Drift's uploads only; not the rest of Drift's `/data`) |
 | Health check | leave Coolify's off; the image has its own `HEALTHCHECK` |
 
 Environment variables (runtime):
@@ -73,8 +74,14 @@ Set on the Drift app and redeploy:
 | `LEARNHARNESS_URL` | `https://lh.example.com` |
 | `PUBLIC_URL` | `https://study.example.com` (Drift's own address, for the gate's redirect to the login) |
 | `LEARNHARNESS_API_URL` | optional; another address for Drift's server calls |
+| `LEARNHARNESS_DOCS_DIR` | `/drift-docs` once the uploads are mounted there: sessions then name the subject's PDFs by path so LearnHarness can read them (otherwise only their titles) |
 
 Without `LEARNHARNESS_URL` the LearnHarness buttons do not appear.
+
+**File access.** LearnHarness's read tools are read-only by construction, and the mounted files
+belong to Drift's user, so LearnHarness (user 1001) cannot change them. The seeded settings limit
+LearnHarness's file access to `/drift-docs` (*Settings → Agent → Tools → File access*); a data
+volume created before that setting existed keeps its old settings until changed there.
 
 ## Local development
 

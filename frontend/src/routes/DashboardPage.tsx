@@ -133,7 +133,7 @@ type Pick = { node: DashboardNode; reason: 'due' | 'progress' | 'ready' }
 /** One topic per subject: due today first, then what is in progress, then what is unblocked. */
 function NextUp({ data }: { data: NonNullable<ReturnType<typeof useDashboardV2>['data']> }) {
   const { data: lh } = useLhStatus()
-  const [learn, setLearn] = useState<number | null>(null)
+  const [learn, setLearn] = useState<DashboardNode | null>(null)
   const picks = useMemo(() => {
     const bySubject = new Map<number, Pick>()
     const add = (nodes: DashboardNode[], reason: Pick['reason']) => nodes.forEach((n) => bySubject.has(n.subject_id) || bySubject.set(n.subject_id, { node: n, reason }))
@@ -174,7 +174,7 @@ function NextUp({ data }: { data: NonNullable<ReturnType<typeof useDashboardV2>[
                 </p>
                 <div className="mt-auto flex items-center gap-2 pt-3">
                   {lh?.enabled ? (
-                    <Button size="sm" variant={i === 0 ? 'primary' : 'outline'} onClick={() => setLearn(n.node_id)}>
+                    <Button size="sm" variant={i === 0 ? 'primary' : 'outline'} onClick={() => setLearn(n)}>
                       <GraduationCap className="h-4 w-4" /> {t('lh.learn')}
                     </Button>
                   ) : (
@@ -193,7 +193,7 @@ function NextUp({ data }: { data: NonNullable<ReturnType<typeof useDashboardV2>[
           })}
         </ul>
       )}
-      <StartDialog open={learn !== null} onOpenChange={(o) => !o && setLearn(null)} kind="learn" nodeId={learn ?? undefined} />
+      <StartDialog open={learn !== null} onOpenChange={(o) => !o && setLearn(null)} kind="learn" nodeId={learn?.node_id} subjectId={learn?.subject_id} />
     </Section>
   )
 }

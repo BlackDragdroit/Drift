@@ -2703,6 +2703,8 @@ export interface components {
              * @default
              */
             goal: string;
+            /** Document Ids */
+            document_ids?: number[] | null;
         };
         /** LhSessionOut */
         LhSessionOut: {

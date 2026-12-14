@@ -150,7 +150,17 @@ def create_session(body: LhSessionIn, db: DB, user: CurrentUser) -> LhSessionOut
         if node is None or node.plan.subject.user_id != user.id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Topic not found.")
     try:
-        row = lh.start_session(db, user, kind=body.kind, subject=subject, node=node, goal=body.goal)
+        row = lh.start_session(
+            db,
+            user,
+            kind=body.kind,
+            subject=subject,
+            node=node,
+            goal=body.goal,
+            document_ids=body.document_ids,
+        )
+    except LookupError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from e
     except lh.LearnHarnessError as e:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
     return _out(row)

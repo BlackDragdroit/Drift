@@ -103,7 +103,7 @@ export function PanelBody({ node, plan, onSelect, onSetStatus, wide }: { node: N
           <StatusSegmented value={status} onChange={(s) => onSetStatus(node.id, s)} />
         </div>
         <SessionRow node={node} />
-        <LearnWithLearnHarness nodeId={node.id} />
+        <LearnWithLearnHarness nodeId={node.id} subjectId={plan.subject_id} />
         {node.ready && (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-fg">
             <Sparkles className="h-3.5 w-3.5" /> {t('node.readyHint')}

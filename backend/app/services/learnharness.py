@@ -25,6 +25,7 @@ import secrets
 import time
 from dataclasses import dataclass
 from datetime import date
+from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import urlencode, urlsplit
 
@@ -213,7 +214,37 @@ def _exam(db: Session, subject: Subject) -> tuple[date | None, str | None]:
     return (plan.exam_date, plan.exam_name) if plan else (None, None)
 
 
-def plan_prompt(db: Session, subject: Subject, goal: str) -> str:
+MAX_DOCS = 40
+
+
+def subject_documents(db: Session, subject: Subject, ids: list[int] | None) -> list[Document]:
+    """The subject's documents to hand over: all (None), none ([]) or the chosen ones."""
+    q = select(Document).where(Document.subject_id == subject.id).order_by(Document.title)
+    docs = list(db.scalars(q))
+    if ids is not None:
+        unknown = set(ids) - {d.id for d in docs}
+        if unknown:
+            raise LookupError(f"Not a document of {subject.name}: {sorted(unknown)}")
+        docs = [d for d in docs if d.id in set(ids)]
+    return docs[:MAX_DOCS]
+
+
+def _material_lines(docs: list[Document]) -> list[str]:
+    """Paths when Drift's uploads are mounted into LearnHarness, else just the titles."""
+    if not docs:
+        return []
+    root = get_settings().learnharness_docs_dir
+    if not root:
+        return ["", "Course material I have: " + "; ".join(d.title for d in docs) + "."]
+    base = PurePosixPath(root)
+    return [
+        "",
+        "Course material (PDFs you can read; use them where they help and cite pages):",
+        *(f"- {d.title}: {base / d.path}" for d in docs),
+    ]
+
+
+def plan_prompt(db: Session, subject: Subject, goal: str, docs: list[Document]) -> str:
     exam_date, exam_name = _exam(db, subject)
     lines = [f"I am studying **{subject.name}** and want a study plan for it."]
     if exam_date:
@@ -225,11 +256,7 @@ def plan_prompt(db: Session, subject: Subject, goal: str) -> str:
         lines += ["", f"My goal: {goal.strip()}"]
     if subject.description.strip():
         lines += ["", f"About the course: {subject.description.strip()}"]
-    docs = db.scalars(
-        select(Document.title).where(Document.subject_id == subject.id).order_by(Document.title)
-    ).all()
-    if docs:
-        lines += ["", "Course material I have: " + "; ".join(docs[:40]) + "."]
+    lines += _material_lines(docs)
     topics = db.scalars(
         select(PlanNode.title)
         .join(Plan)
@@ -251,7 +278,7 @@ def plan_prompt(db: Session, subject: Subject, goal: str) -> str:
     return "\n".join(lines)
 
 
-def learn_prompt(node: PlanNode, kind: str) -> str:
+def learn_prompt(node: PlanNode, kind: str, docs: list[Document]) -> str:
     plan = node.plan
     subject = plan.subject.name if plan and plan.subject else ""
     lines = [
@@ -268,7 +295,7 @@ def learn_prompt(node: PlanNode, kind: str) -> str:
         lines += ["", "It builds on: " + "; ".join(prereqs) + "."]
     if node.note and node.note.content.strip():
         lines += ["", "My notes so far:", node.note.content.strip()[:4000]]
-    return "\n".join(lines)
+    return "\n".join(lines + _material_lines(docs))
 
 
 def start_session(
@@ -279,6 +306,7 @@ def start_session(
     subject: Subject | None = None,
     node: PlanNode | None = None,
     goal: str = "",
+    document_ids: list[int] | None = None,
 ) -> LhSession:
     if not enabled():
         raise LearnHarnessOff("LearnHarness is not configured.")
@@ -286,13 +314,14 @@ def start_session(
         if subject is None:
             raise LearnHarnessError("A plan session needs a subject.")
         title = f"{subject.name}: study plan"
-        prompt = plan_prompt(db, subject, goal)
+        prompt = plan_prompt(db, subject, goal, subject_documents(db, subject, document_ids))
     else:
         if node is None:
             raise LearnHarnessError("A learning session needs a topic.")
         subject = node.plan.subject
         title = f"{subject.name}: {node.title}" if subject else node.title
-        prompt = learn_prompt(node, kind)
+        docs = subject_documents(db, subject, document_ids) if subject else []
+        prompt = learn_prompt(node, kind, docs)
         if goal.strip():
             prompt += f"\n\nWhat I want from this session: {goal.strip()}"
     chat_id = _start_chat(title[:200], prompt, kind)

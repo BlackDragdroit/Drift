@@ -157,6 +157,59 @@ def test_learn_session_seeds_topic(fake_lh: FakeLearnHarness, auth_client: TestC
     )
 
 
+def test_sessions_hand_over_chosen_documents(
+    fake_lh: FakeLearnHarness, auth_client: TestClient, db_session, monkeypatch
+):
+    from app.core import config
+    from app.models.document import Document
+
+    plan = _plan(auth_client)
+    sid, node = plan["subject_id"], plan["nodes"][1]
+    docs = [
+        Document(
+            subject_id=sid,
+            filename=f"{name}.pdf",
+            title=name,
+            path=f"{sid}/{name}.pdf",
+            sha256=name * 8,
+            size_bytes=1,
+            page_count=1,
+        )
+        for name in ("Lecture notes", "Old exam")
+    ]
+    db_session.add_all(docs)
+    db_session.commit()
+    notes, old = docs
+
+    def seed(body: dict) -> str:
+        r = auth_client.post("/api/lh/sessions", json=body)
+        assert r.status_code == 201, r.text
+        return fake_lh.inputs[-1]["input"]["text"]
+
+    # Without the mount: titles only, all documents by default.
+    text = seed({"kind": "plan", "subject_id": sid})
+    assert "Course material I have: Lecture notes; Old exam." in text
+
+    monkeypatch.setenv("LEARNHARNESS_DOCS_DIR", "/drift-docs")
+    config.get_settings.cache_clear()
+    text = seed({"kind": "learn", "node_id": node["id"]})
+    assert f"- Lecture notes: /drift-docs/{sid}/Lecture notes.pdf" in text
+    assert f"- Old exam: /drift-docs/{sid}/Old exam.pdf" in text
+
+    # A chosen subset leaves the others out entirely; [] hands over none.
+    text = seed({"kind": "learn", "node_id": node["id"], "document_ids": [old.id]})
+    assert "Old exam" in text and "Lecture notes" not in text
+    text = seed({"kind": "plan", "subject_id": sid, "document_ids": []})
+    assert "Course material" not in text
+
+    # Documents of another subject are refused.
+    other = auth_client.post("/api/subjects", json={"name": "Other"}).json()["id"]
+    r = auth_client.post(
+        "/api/lh/sessions", json={"kind": "plan", "subject_id": other, "document_ids": [notes.id]}
+    )
+    assert r.status_code == 422
+
+
 def test_unreachable_learnharness_is_reported(fake_lh, auth_client: TestClient, monkeypatch):
     plan = _plan(auth_client)
 

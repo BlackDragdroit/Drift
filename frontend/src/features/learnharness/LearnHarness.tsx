@@ -1,5 +1,5 @@
-import { Check, ExternalLink, GraduationCap, MessageCircleQuestion, MoreHorizontal, Network, Trash2, Upload } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { Check, ChevronDown, ExternalLink, FileText, GraduationCap, MessageCircleQuestion, MoreHorizontal, Network, Trash2, Upload } from 'lucide-react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 
 import {
@@ -12,30 +12,36 @@ import {
   useMarkLhImported,
   type LhSession,
 } from '@/api/hub'
+import { useDocuments } from '@/api/documents'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Field, Textarea } from '@/components/ui/input'
-import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger, Spinner } from '@/components/ui/misc'
+import { Checkbox, Dropdown, DropdownContent, DropdownItem, DropdownTrigger, Spinner } from '@/components/ui/misc'
 import { ImportDialog } from '@/features/plans/ImportDialog'
 import { t } from '@/i18n'
-import { parseUtc } from '@/lib/utils'
+import { cn, parseUtc } from '@/lib/utils'
 
 type Kind = 'plan' | 'learn' | 'practice'
 
-/** Goal prompt → create the LearnHarness session → open it in a new tab. */
+/** Goal prompt (and which of the subject's PDFs to hand over) → create the LearnHarness session →
+ *  open it in a new tab. All documents go along unless some are unticked. */
 export function StartDialog({ open, onOpenChange, kind, subjectId, nodeId }: { open: boolean; onOpenChange: (o: boolean) => void; kind: Kind; subjectId?: number; nodeId?: number }) {
   const create = useCreateLhSession()
   const [goal, setGoal] = useState('')
+  const [left, setLeft] = useState<Set<number>>(new Set())
+  const [docIds, setDocIds] = useState<number[]>([])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const tab = openPendingTab()
+    const chosen = left.size === 0 ? null : docIds.filter((id) => !left.has(id))
     create.mutate(
-      { kind, subject_id: subjectId ?? null, node_id: nodeId ?? null, goal },
+      { kind, subject_id: subjectId ?? null, node_id: nodeId ?? null, goal, document_ids: chosen },
       {
         onSuccess: (s) => {
           tab.go(s.url)
           setGoal('')
+          setLeft(new Set())
           onOpenChange(false)
         },
         onError: () => tab.close(),
@@ -51,6 +57,7 @@ export function StartDialog({ open, onOpenChange, kind, subjectId, nodeId }: { o
           <Field label={t('lh.goal')}>
             <Textarea rows={3} autoFocus value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={kind === 'plan' ? t('lh.goalPlaceholder') : t('lh.learnGoalPlaceholder')} />
           </Field>
+          {open && subjectId !== undefined && <Material subjectId={subjectId} left={left} setLeft={setLeft} onIds={setDocIds} />}
           {create.error && <p className="text-sm text-negative">{create.error.message}</p>}
           <Button type="submit" variant="primary" className="w-full" disabled={create.isPending}>
             {create.isPending ? <Spinner /> : <ExternalLink className="h-4 w-4" />} {t('lh.start')}
@@ -58,6 +65,43 @@ export function StartDialog({ open, onOpenChange, kind, subjectId, nodeId }: { o
         </form>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** The subject's documents, all ticked; unticked ones are not mentioned to LearnHarness. */
+function Material({ subjectId, left, setLeft, onIds }: { subjectId: number; left: Set<number>; setLeft: (s: Set<number>) => void; onIds: (ids: number[]) => void }) {
+  const { data: docs } = useDocuments(subjectId)
+  const [expanded, setExpanded] = useState(false)
+  const ids = useMemo(() => (docs ?? []).map((d) => d.id), [docs])
+  useEffect(() => onIds(ids), [ids, onIds])
+  if (!docs || docs.length === 0) return null
+  const included = docs.length - left.size
+  const toggle = (id: number, on: boolean) => {
+    const next = new Set(left)
+    if (on) next.delete(id)
+    else next.add(id)
+    setLeft(next)
+  }
+  return (
+    <div className="well rounded-lg p-3">
+      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="flex w-full items-center gap-2 text-left text-sm">
+        <FileText className="h-4 w-4 shrink-0 text-fg-muted" />
+        <span className="flex-1">{t('lh.material', { n: included, total: docs.length })}</span>
+        <ChevronDown className={cn('h-4 w-4 text-fg-muted transition-transform', expanded && 'rotate-180')} />
+      </button>
+      {expanded && (
+        <div className="mt-3 space-y-2">
+          <p className="text-xs text-fg-muted">{t('lh.materialHint')}</p>
+          <ul className="max-h-56 space-y-1.5 overflow-y-auto">
+            {docs.map((d) => (
+              <li key={d.id}>
+                <Checkbox id={`lh-doc-${d.id}`} checked={!left.has(d.id)} onCheckedChange={(on) => toggle(d.id, on)} label={<span className="break-words">{d.title}</span>} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -170,7 +214,7 @@ export function LearnHarnessSection({ subjectId }: { subjectId: number }) {
 }
 
 /** Topic panel: open a teaching or practice session for this topic. */
-export function LearnWithLearnHarness({ nodeId }: { nodeId: number }) {
+export function LearnWithLearnHarness({ nodeId, subjectId }: { nodeId: number; subjectId?: number }) {
   const { data: status } = useLhStatus()
   const [kind, setKind] = useState<Kind | null>(null)
   if (!status?.enabled) return null
@@ -182,7 +226,7 @@ export function LearnWithLearnHarness({ nodeId }: { nodeId: number }) {
       <Button size="sm" variant="ghost" onClick={() => setKind('practice')}>
         {t('lh.practice')}
       </Button>
-      <StartDialog open={kind !== null} onOpenChange={(o) => !o && setKind(null)} kind={kind ?? 'learn'} nodeId={nodeId} />
+      <StartDialog open={kind !== null} onOpenChange={(o) => !o && setKind(null)} kind={kind ?? 'learn'} nodeId={nodeId} subjectId={subjectId} />
     </div>
   )
 }

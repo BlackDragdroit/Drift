@@ -37,11 +37,19 @@ class Settings(BaseSettings):
     public_url: str | None = None
     learnharness_url: str | None = None
     learnharness_api_url: str | None = None
+    # Where Drift's uploads folder is mounted inside the LearnHarness container (e.g. /drift-docs).
+    # Set: sessions name the subject's PDFs by path so LearnHarness can read them. Empty: titles only.
+    learnharness_docs_dir: str | None = None
     # Periodic background tasks (sync, maintenance). Off in tests.
     scheduler_enabled: bool = True
 
     @field_validator(
-        "credentials_key", "learnharness_url", "learnharness_api_url", "public_url", mode="before"
+        "credentials_key",
+        "learnharness_url",
+        "learnharness_api_url",
+        "learnharness_docs_dir",
+        "public_url",
+        mode="before",
     )
     @classmethod
     def _blank_is_unset(cls, value: str | None) -> str | None:

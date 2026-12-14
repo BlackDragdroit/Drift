@@ -416,3 +416,17 @@ period opens, so its pages can be captured with real data first.
 - `GET /study/events` takes `start` and `end` (with offset, at most 62 days apart) for a range;
   without them it keeps the "next N days" behaviour.
 
+## 2026-12-14 — LearnHarness reads the subject's PDFs
+
+- Drift's **uploads folder only** is bind-mounted into the LearnHarness container at
+  `/drift-docs` (not Drift's whole `/data`: the database and encrypted credentials stay out).
+  LearnHarness's own file tools are read-only and find and read files the learner names, so
+  Drift just names them: sessions list the PDFs as `title: /drift-docs/<path>`
+  (`LEARNHARNESS_DOCS_DIR`). Without the setting, only titles are sent, as before.
+- **All documents by default, any of them optionally left out.** The start dialog (plan, learn,
+  practise) lists the subject's PDFs, all ticked; unticked ones are not mentioned in that session
+  (LearnHarness could still reach them on disk, but is not pointed at them). Learn and practise
+  sessions now get material too; before, only the planning session got titles. At most 40 per
+  session.
+- LearnHarness's file access is limited to `/drift-docs` in its seeded settings.
+

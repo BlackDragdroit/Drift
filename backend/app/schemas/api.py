@@ -884,6 +884,8 @@ class LhSessionIn(BaseModel):
     subject_id: int | None = None
     node_id: int | None = None
     goal: str = Field("", max_length=4000)
+    # The subject's documents to hand over; None = all of them, [] = none.
+    document_ids: list[int] | None = None
 
 
 class LhSessionOut(BaseModel):
