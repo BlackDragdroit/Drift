@@ -390,3 +390,17 @@ period opens, so its pages can be captured with real data first.
 - **Weak spots and retries** left Today for the Practice page, where Drift's own exercises are;
   learning leads with LearnHarness (roadmap, phase 5).
 
+## 2026-12-14 — Study hub, phase 5c: course page and semester view
+
+- **Exam notes** ("Teilprüfung Schaltungstechnik" and the like) are read line by line from the
+  title and description cells of the KUSSS exam search, deduplicated, and shown as their own line
+  under the exam title: for split exams they are what tells two dates apart.
+- **A subject is the course as you learn it.** Its page has four tabs: Overview (linked JKU
+  courses with links, exam registrations of those courses, dates), Learn (plans, LearnHarness),
+  Material (Moodle files of the courses, your documents) and Practice (exercises). The tab is in
+  the URL (`?tab=`); without one, linked subjects open on Overview and others on Learn. The
+  route stays `/subjects/:id`: one place per course, no second "course page" to keep in sync.
+- **Semester** opens with one card per subject that has courses this semester: LVA numbers,
+  ECTS, next date, the most relevant exam (registered, else open, else upcoming) and progress.
+  The dates follow; the full course list with linking moved below as "All courses and links".
+

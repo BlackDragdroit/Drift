@@ -10,12 +10,15 @@ import { Checkbox, Spinner } from '@/components/ui/misc'
 import { t } from '@/i18n'
 import { cn, parseUtc } from '@/lib/utils'
 
-export function ExamRegistrations() {
-  const { data: offers } = useExamOffers()
+/** All exam dates of your courses, or (with `subjectId`) those of one subject's courses. */
+export function ExamRegistrations({ subjectId }: { subjectId?: number }) {
+  const { data: all } = useExamOffers()
+  const offers = useMemo(() => (subjectId ? all?.filter((o) => o.subject_id === subjectId) : all), [all, subjectId])
   const [showClosed, setShowClosed] = useState(false)
   const [dialog, setDialog] = useState<{ offer: ExamOffer; mode: 'register' | 'auto' } | null>(null)
   const visible = useMemo(() => (offers ?? []).filter((o) => showClosed || o.state !== 'closed'), [offers, showClosed])
   const closed = (offers ?? []).length - (offers ?? []).filter((o) => o.state !== 'closed').length
+  if (subjectId && !offers?.length) return null
   return (
     <section>
       <div className="mb-1 flex items-center gap-2">
@@ -24,7 +27,7 @@ export function ExamRegistrations() {
           <Checkbox checked={showClosed} onCheckedChange={setShowClosed} label={<span className="text-xs text-fg-muted">{t('exams.showClosed', { n: closed })}</span>} />
         )}
       </div>
-      <p className="mb-2.5 text-xs text-fg-muted">{t('exams.hint')}</p>
+      {subjectId ? <div className="mb-2.5" /> : <p className="mb-2.5 text-xs text-fg-muted">{t('exams.hint')}</p>}
       {!offers && <Spinner />}
       {offers && visible.length === 0 && <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-fg-muted">{t('exams.none')}</p>}
       {visible.length > 0 && (
@@ -51,10 +54,10 @@ function OfferRow({ offer: o, onRegister, onAuto }: { offer: ExamOffer; onRegist
           <span className="truncate">{o.title}</span>
           <span className="shrink-0 font-mono text-xs font-normal text-fg-subtle">{o.lva_number}</span>
         </p>
+        {o.note && <p className="text-[13px] font-medium text-fg">{o.note}</p>}
         <p className="text-xs text-fg-muted tabular-nums">
           {when(o)}
           {o.location && ` · ${o.location}`}
-          {o.note && ` · ${o.note}`}
         </p>
         <StateLine offer={o} armed={armed} />
       </div>

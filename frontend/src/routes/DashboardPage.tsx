@@ -260,6 +260,7 @@ function RegistrationRow({ offer: o }: { offer: ExamOffer }) {
         {armed ? <AlarmClock className="h-4 w-4 shrink-0 text-info" /> : <GraduationCap className="h-4 w-4 shrink-0 text-fg-muted" />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{t('today.register', { title: o.title })}</span>
+          {o.note && <span className="block truncate text-xs text-fg">{o.note}</span>}
           <span className={cn('block truncate text-xs', armed ? 'text-info' : 'text-fg-muted')}>
             {formatDate(o.starts_at.slice(0, 10))} · {armed ? t('exams.state.armed', { when: opens }) : t('exams.state.open', { when: until })}
           </span>

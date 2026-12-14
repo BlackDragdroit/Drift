@@ -118,6 +118,16 @@ export const en = {
     stopped: 'Session saved ({time}).', studyingNode: 'Studying: {title}', forNode: 'for this topic', collapse: 'Minimise (click the chip to expand, drag to move)',
     popout: 'Pop out — floats above every other window', popin: 'Back to the tab', popoutVideoHint: 'shows the time only; stop from the tab',
   },
+  semester: {
+    subjects: 'Your courses', otherSubjects: 'Other subjects:', allCourses: 'All courses and links',
+    examRegistered: 'Exam {day}, registered', examOpen: 'Exam {day}: registration open until {when}', examOpens: 'Exam {day}: registration opens {when}',
+  },
+  course: {
+    tabs: { overview: 'Overview', learn: 'Learn', material: 'Material', practice: 'Practice' },
+    courses: 'Courses', exams: 'Exams', dates: 'Dates', plans: 'Learning plans', moodleFiles: 'Moodle files', documents: 'Your documents',
+    noCourse: 'Not linked to a JKU course. Link one on the Semester page to see its dates, exams and Moodle files here.',
+    progress: '{done} of {total} topics done',
+  },
   today: {
     nextUp: 'Learn next', nextUpHint: 'one topic per subject, nearest exam first', nothingToLearn: 'Nothing to learn right now. Import a plan or resume a paused one.',
     reason: { due: 'Due today in your schedule', progress: 'In progress', ready: 'Ready to start' }, open: 'Open topic',

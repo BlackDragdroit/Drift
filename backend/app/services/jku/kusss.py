@@ -337,6 +337,27 @@ class ExamOffer:
 _STAMP = r"(\d{2}\.\d{2}\.\d{4})\s+(\d{1,2}:\d{2})"
 
 
+def _loose_lines(cell: Tag, *, skip: str) -> list[str]:
+    """The cell's own text lines (split at <br>), without the `skip` element: KUSSS puts notes
+    such as "Teilprüfung Schaltungstechnik" there, often twice (title and description)."""
+    lines: list[str] = []
+    buf: list[str] = []
+    for node in cell.descendants:
+        if isinstance(node, Tag):
+            if node.name == "br" and buf:
+                lines.append(" ".join(buf))
+                buf = []
+            continue
+        if any(p.name == skip for p in node.parents if p is not cell and isinstance(p, Tag)):
+            continue
+        text = re.sub(r"\s+", " ", str(node)).strip()
+        if text:
+            buf.append(text)
+    if buf:
+        lines.append(" ".join(buf))
+    return [line for line in lines if line]
+
+
 def parse_exam_offers(html: str) -> tuple[str | None, list[ExamOffer]]:
     """The registration form's token and every exam date listed for the student's courses."""
     soup = _soup(html)
@@ -381,11 +402,14 @@ def parse_exam_offers(html: str) -> tuple[str | None, list[ExamOffer]]:
                 offer.skz, offer.skz_label = opt.get("value"), _text(opt)
         info_row = row.find_next_sibling("tr")
         info_cell = info_row.find("td") if info_row else None
+        notes = _loose_lines(cells[1], skip="strong")
+        info = ""
         if info_cell is not None:
             small = info_cell.find("small")
             info = _text(small) if small else ""
-            note = _text(info_cell)
-            offer.note = note.replace(info, "").strip() if info else note
+            notes += _loose_lines(info_cell, skip="small")
+        offer.note = " · ".join(dict.fromkeys(notes))
+        if info_cell is not None:
             if mm := re.search(r"TeilnehmerInnenzahl:\s*(\d+)", info):
                 offer.capacity = int(mm.group(1))
             if mm := re.search(r"Anmeldungen:\s*(\d+)", info):

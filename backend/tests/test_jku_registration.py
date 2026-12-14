@@ -48,7 +48,8 @@ def test_parse_exam_offers() -> None:
         7,
     )
     assert a.key == f"363.040:2026W:{_day(20)}:10:00"
-    assert (b.exam_id, b.capacity, b.note) == (None, None, "2. Termin")
+    assert (b.exam_id, b.capacity, b.note) == (None, None, "Teilprüfung Schaltungstechnik")
+    assert a.note == ""
     assert b.window_start.date() == today  # 00:00 Vienna is the previous evening in UTC
     assert c.window_end == datetime(2027, 2, 7, 22, 59)
     _, opened = kusss.parse_exam_offers(exam_search(today, b_open=True))
