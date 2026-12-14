@@ -12,6 +12,7 @@ import { SettingsPage } from './routes/SettingsPage'
 import { StudyPage } from './routes/StudyPage'
 import { CalendarPage } from './routes/CalendarPage'
 import { ExamsPage } from './routes/ExamsPage'
+import { LearnHarnessPage } from './routes/LearnHarnessPage'
 import { ReviewPage } from './routes/ReviewPage'
 import { SubjectPage } from './routes/SubjectPage'
 import { SubjectsPage } from './routes/SubjectsPage'
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
       { path: '/study', element: <StudyPage /> },
       { path: '/exams', element: <ExamsPage /> },
       { path: '/calendar', element: <CalendarPage /> },
+      { path: '/learnharness', element: <LearnHarnessPage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/index.html', element: <Navigate to="/" replace /> },
       { path: '*', element: <NotFoundPage /> },

@@ -429,4 +429,9 @@ period opens, so its pages can be captured with real data first.
   sessions now get material too; before, only the planning session got titles. At most 40 per
   session.
 - LearnHarness's file access is limited to `/drift-docs` in its seeded settings.
+- **In the installed app LearnHarness opens inside Drift** (`/learnharness?u=…`, a framed view
+  with a back button and "Open in browser"): a link to another site would leave the standalone
+  window for the browser. Only addresses under `LEARNHARNESS_URL` are framed. Both hosts are
+  same-site (glaucus.at), so the Lax gate cookie works in the frame. In a normal browser tab
+  sessions still open in a new tab.
 

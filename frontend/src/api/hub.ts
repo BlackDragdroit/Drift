@@ -136,7 +136,21 @@ export function useForgetLhSession() {
 }
 
 /** Open a tab synchronously on the click (popup blockers), then point it at LearnHarness. */
-export function openPendingTab() {
+/** True in the installed app (standalone window), where links to LearnHarness's own site would
+ *  open in the browser instead; there Drift shows LearnHarness in its own window. */
+export function isInstalledApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+}
+
+/** Drift's in-app view of a LearnHarness address. */
+export function lhViewPath(url: string) {
+  return `/learnharness?u=${encodeURIComponent(url)}`
+}
+
+/** Where a new session opens: a tab opened right away (inside the click, so it is not blocked),
+ *  or in the installed app Drift's own LearnHarness view. */
+export function openPendingTab(navigate: (to: string) => void) {
+  if (isInstalledApp()) return { go: (url: string) => navigate(lhViewPath(url)), close: () => {} }
   const tab = window.open('about:blank', '_blank')
   if (tab) tab.opener = null
   return {

@@ -1,9 +1,11 @@
 import { Check, ChevronDown, ExternalLink, FileText, GraduationCap, MessageCircleQuestion, MoreHorizontal, Network, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import {
   fetchLhPlan,
+  isInstalledApp,
+  lhViewPath,
   openPendingTab,
   useCreateLhSession,
   useForgetLhSession,
@@ -27,13 +29,14 @@ type Kind = 'plan' | 'learn' | 'practice'
  *  open it in a new tab. All documents go along unless some are unticked. */
 export function StartDialog({ open, onOpenChange, kind, subjectId, nodeId }: { open: boolean; onOpenChange: (o: boolean) => void; kind: Kind; subjectId?: number; nodeId?: number }) {
   const create = useCreateLhSession()
+  const navigate = useNavigate()
   const [goal, setGoal] = useState('')
   const [left, setLeft] = useState<Set<number>>(new Set())
   const [docIds, setDocIds] = useState<number[]>([])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const tab = openPendingTab()
+    const tab = openPendingTab(navigate)
     const chosen = left.size === 0 ? null : docIds.filter((id) => !left.has(id))
     create.mutate(
       { kind, subject_id: subjectId ?? null, node_id: nodeId ?? null, goal, document_ids: chosen },
@@ -178,9 +181,15 @@ export function LearnHarnessSection({ subjectId }: { subjectId: number }) {
                     )
                   )}
                   <Button size="sm" variant="outline" asChild>
-                    <a href={s.url} target="_blank" rel="noopener">
-                      <ExternalLink className="h-4 w-4" /> {t('lh.open')}
-                    </a>
+                    {isInstalledApp() ? (
+                      <Link to={lhViewPath(s.url)}>
+                        <ExternalLink className="h-4 w-4" /> {t('lh.open')}
+                      </Link>
+                    ) : (
+                      <a href={s.url} target="_blank" rel="noopener">
+                        <ExternalLink className="h-4 w-4" /> {t('lh.open')}
+                      </a>
+                    )}
                   </Button>
                   <Dropdown>
                     <DropdownTrigger asChild>
