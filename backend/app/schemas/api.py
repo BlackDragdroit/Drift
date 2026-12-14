@@ -97,6 +97,7 @@ class PlanSummaryOut(ORMModel):
     exam_name: str | None
     tags: list[str]
     daily_capacity_minutes: int
+    status: str = "active"
     updated_at: datetime
     last_imported_at: datetime | None
     progress: ProgressSummary
@@ -175,6 +176,7 @@ class PlanUpdate(BaseModel):
     exam_name: str | None = None
     clear_exam: bool = False
     daily_capacity_minutes: int | None = Field(None, ge=15, le=16 * 60)
+    status: Literal["active", "paused", "done"] | None = None
 
 
 # ----------------------------------------------------------------------------- import
@@ -909,6 +911,15 @@ class LhImportedIn(BaseModel):
 
 
 # ----------------------------------------------------------------------------- study (JKU)
+
+
+class SubjectsFromCoursesIn(BaseModel):
+    course_ids: list[int] | None = None  # None: every unlinked course of the current semester
+
+
+class SubjectsFromCoursesOut(BaseModel):
+    created: int
+    linked: int
 
 
 class StudyStatusOut(BaseModel):

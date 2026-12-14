@@ -270,3 +270,61 @@ def list_offers(db: Session, user: User) -> list[ExamOfferOut]:
         .order_by(ExamOffer.starts_at, ExamOffer.title)
     )
     return [offer_out(db, o) for o in rows]
+
+
+# --------------------------------------------------------------------------- subjects from courses
+
+# Same order as the subject dialog's palette (frontend/src/features/subjects/SubjectDialog.tsx).
+PALETTE = (
+    "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#14b8a6",
+    "#f97316", "#84cc16", "#64748b", "#4f46e5", "#8b5cf6", "#a855f7",
+)  # fmt: skip
+
+
+def subjects_from_courses(db: Session, user: User, course_ids: list[int] | None) -> tuple[int, int]:
+    """Create one subject per course title (VL and UE of the same name share one) and link the
+    courses to it; a subject with that name already there is reused. Returns (created, linked).
+
+    Without `course_ids`: every unlinked course of the current semester.
+    """
+    from app.api.subjects import create_subject
+
+    stmt = select(Course).where(
+        Course.user_id == user.id, Course.archived.is_(False), Course.subject_id.is_(None)
+    )
+    if course_ids is not None:
+        stmt = stmt.where(Course.id.in_(course_ids))
+    courses = list(db.scalars(stmt.order_by(Course.title)))
+    if course_ids is None:
+        current = _current_semester_id(db, user)
+        courses = [c for c in courses if c.semester_id == current]
+    if course_ids is not None and len(courses) != len(set(course_ids)):
+        raise LookupError("Some courses do not exist or are already linked.")
+    subjects = {
+        s.name.strip().casefold(): s
+        for s in db.scalars(
+            select(Subject).where(Subject.user_id == user.id, Subject.archived.is_(False))
+        )
+    }
+    used = {s.color for s in subjects.values()}
+    created = linked = 0
+    for course in courses:
+        name = course.title.strip()
+        subject = subjects.get(name.casefold())
+        if subject is None:
+            color = next((c for c in PALETTE if c not in used), PALETTE[len(used) % len(PALETTE)])
+            used.add(color)
+            subject = create_subject(db, user.id, name, color, description=course.lva_number)
+            subjects[name.casefold()] = subject
+            created += 1
+        course.subject_id, course.subject_locked = subject.id, True
+        linked += 1
+    db.commit()
+    return created, linked
+
+
+def _current_semester_id(db: Session, user: User) -> int | None:
+    sem = db.scalar(
+        select(Semester).where(Semester.user_id == user.id).order_by(Semester.code.desc()).limit(1)
+    )
+    return sem.id if sem else None

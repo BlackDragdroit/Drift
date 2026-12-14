@@ -16,7 +16,7 @@ import { ImportDialog } from '@/features/plans/ImportDialog'
 import { SubjectDialog } from '@/features/subjects/SubjectDialog'
 import { SubjectIcon } from '@/features/subjects/SubjectIcon'
 import { t } from '@/i18n'
-import { daysUntil, formatDate, formatMinutes } from '@/lib/utils'
+import { cn, daysUntil, formatDate, formatMinutes } from '@/lib/utils'
 
 export function SubjectPage() {
   const subjectId = Number(useParams().subjectId)
@@ -111,11 +111,11 @@ export function SubjectPage() {
             />
           ) : (
             <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {subject.plans.map((p) => {
-                const days = p.exam_date ? daysUntil(p.exam_date) : null
+              {[...subject.plans].sort(byStatus).map((p) => {
+                const days = p.exam_date && p.status === 'active' ? daysUntil(p.exam_date) : null
                 return (
                   <li key={p.id}>
-                    <Link to={`/plans/${p.id}`} className="block card p-4 transition-colors hover:border-line-strong">
+                    <Link to={`/plans/${p.id}`} className={cn('block card p-4 transition-colors hover:border-line-strong', p.status !== 'active' && 'opacity-60 hover:opacity-100')}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate font-medium">{p.title}</p>
@@ -124,6 +124,7 @@ export function SubjectPage() {
                             {t('plan.remaining', { time: formatMinutes(p.progress.minutes_total - p.progress.minutes_done) })}
                           </p>
                         </div>
+                        {p.status !== 'active' && <Badge>{t(`plan.state.${p.status as 'paused' | 'done'}`)}</Badge>}
                         {p.exam_date && days !== null && (
                           <Badge color={days <= 7 && days >= 0 ? 'var(--negative)' : undefined}>
                             <CalendarClock className="h-3 w-3" />
@@ -189,4 +190,9 @@ export function SubjectPage() {
       />
     </>
   )
+}
+
+/** Active plans first; paused and finished ones keep their order after them. */
+function byStatus(a: { status: string }, b: { status: string }) {
+  return Number(a.status !== 'active') - Number(b.status !== 'active')
 }

@@ -41,6 +41,11 @@ class Plan(TimestampMixin, Base):
     meta: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     schema_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     daily_capacity_minutes: Mapped[int] = mapped_column(Integer, default=120, nullable=False)
+    # active | paused | done. Only active plans feed Today and the schedule; "done" may be closed
+    # with topics left (the learner decides a plan is finished, not the topic count).
+    status: Mapped[str] = mapped_column(
+        String(16), default="active", server_default="active", nullable=False
+    )
     last_imported_at: Mapped[datetime | None] = mapped_column(DateTime)
 
     subject: Mapped["Subject"] = relationship(back_populates="plans")  # noqa: F821

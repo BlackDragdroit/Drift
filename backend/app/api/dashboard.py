@@ -81,6 +81,8 @@ def dashboard(
             progress = compute_progress(active, states)
             nodes_total += progress.nodes_total
             nodes_done += progress.nodes_done
+            if plan.status != "active":  # paused or closed: off Today and the schedule
+                continue
             by_id = {n.id: n for n in active}
             if plan.exam_date and plan.exam_date >= today:
                 schedule = build_schedule(plan, today)

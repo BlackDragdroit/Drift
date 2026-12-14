@@ -187,6 +187,9 @@ test run, auto mode. 4b (course registration) waits for the next registration pe
 
 ## Phase 5: the hub UI
 
+Status: **5a done** (2026-12-14): plans can be paused or finished, subjects created from
+courses. Next: 5b navigation and Today, 5c course page and semester view, 5d calendar.
+
 - Dashboard *Today*: lectures, deadlines, due flashcards, scheduled topics, suggested
   LearnHarness session.
 - Semester view and calendar (all events, filter by course), degree progress (ECTS, grades).

@@ -40,6 +40,7 @@ def plan_summary(plan: Plan) -> PlanSummaryOut:
         exam_name=plan.exam_name,
         tags=plan.tags,
         daily_capacity_minutes=plan.daily_capacity_minutes,
+        status=plan.status,
         updated_at=plan.updated_at,
         last_imported_at=plan.last_imported_at,
         progress=progress,

@@ -134,3 +134,17 @@ export function useExamAuto() {
     onSettled: () => qc.invalidateQueries({ queryKey: studyKeys.offers }),
   })
 }
+
+/** Creates subjects named after courses (one per title) and links the courses to them. */
+export function useSubjectsFromCourses() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (courseIds?: number[]) =>
+      unwrap(await api.POST('/api/study/subjects-from-courses', { body: { course_ids: courseIds ?? null } })) as S['SubjectsFromCoursesOut'],
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: studyKeys.all })
+      qc.invalidateQueries({ queryKey: ['subjects'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
+}

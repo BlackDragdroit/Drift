@@ -1351,6 +1351,26 @@ export interface paths {
         patch: operations["link_course_api_study_courses__course_id__patch"];
         trace?: never;
     };
+    "/api/study/subjects-from-courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subjects From Courses
+         * @description Create subjects named after courses (one per title) and link the courses to them.
+         */
+        post: operations["subjects_from_courses_api_study_subjects_from_courses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/study/courses/{course_id}/files": {
         parameters: {
             query?: never;
@@ -2950,6 +2970,11 @@ export interface components {
             /** Daily Capacity Minutes */
             daily_capacity_minutes: number;
             /**
+             * Status
+             * @default active
+             */
+            status: string;
+            /**
              * Updated At
              * Format: date-time
              */
@@ -3002,6 +3027,11 @@ export interface components {
             /** Daily Capacity Minutes */
             daily_capacity_minutes: number;
             /**
+             * Status
+             * @default active
+             */
+            status: string;
+            /**
              * Updated At
              * Format: date-time
              */
@@ -3027,6 +3057,8 @@ export interface components {
             clear_exam: boolean;
             /** Daily Capacity Minutes */
             daily_capacity_minutes?: number | null;
+            /** Status */
+            status?: ("active" | "paused" | "done") | null;
         };
         /** PracticeQueueOut */
         PracticeQueueOut: {
@@ -3466,6 +3498,18 @@ export interface components {
             archived?: boolean | null;
             /** Sort Order */
             sort_order?: number | null;
+        };
+        /** SubjectsFromCoursesIn */
+        SubjectsFromCoursesIn: {
+            /** Course Ids */
+            course_ids?: number[] | null;
+        };
+        /** SubjectsFromCoursesOut */
+        SubjectsFromCoursesOut: {
+            /** Created */
+            created: number;
+            /** Linked */
+            linked: number;
         };
         /** SyncRunOut */
         SyncRunOut: {
@@ -6493,6 +6537,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CourseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subjects_from_courses_api_study_subjects_from_courses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectsFromCoursesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectsFromCoursesOut"];
                 };
             };
             /** @description Validation Error */

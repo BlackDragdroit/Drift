@@ -128,7 +128,7 @@ def weak_spots(db: Session, days: int = 45, limit: int = 8) -> list[WeakSpot]:
         .join(PlanNode, PlanNode.id == ExerciseNodeLink.node_id)
         .join(Plan, Plan.id == PlanNode.plan_id)
         .join(Subject, Subject.id == Plan.subject_id)
-        .where(Attempt.created_at >= since, PlanNode.archived.is_(False))
+        .where(Attempt.created_at >= since, PlanNode.archived.is_(False), Plan.status == "active")
         .group_by(PlanNode.id)
     ).all()
     spots = []

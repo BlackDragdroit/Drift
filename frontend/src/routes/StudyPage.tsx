@@ -13,6 +13,7 @@ import {
   useLinkCourse,
   useStudyEvents,
   useStudyStatus,
+  useSubjectsFromCourses,
   useSyncNow,
   type Course,
   type GradesOverview,
@@ -216,9 +217,19 @@ function Figure({ label, value, hint }: { label: string; value: string; hint?: s
 // ----------------------------------------------------------------------------- courses
 
 function CoursesSection({ courses }: { courses?: Course[] }) {
+  const create = useSubjectsFromCourses()
+  const unlinked = (courses ?? []).filter((c) => !c.subject_id).length
   return (
     <section>
-      <h2 className="mb-1 text-sm font-semibold tracking-tight">{t('study.courses')}</h2>
+      <div className="mb-1 flex items-center gap-2">
+        <h2 className="flex-1 text-sm font-semibold tracking-tight">{t('study.courses')}</h2>
+        {unlinked > 1 && (
+          <Button variant="outline" size="sm" disabled={create.isPending} title={t('study.createSubjectsHint')} onClick={() => create.mutate(undefined)}>
+            <Plus className="h-3.5 w-3.5" />
+            {t('study.createSubjects', { n: unlinked })}
+          </Button>
+        )}
+      </div>
       <p className="mb-2.5 text-xs text-fg-muted">{t('study.linkHint')}</p>
       {!courses && <Spinner />}
       {courses && courses.length === 0 && <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-fg-muted">{t('study.noCourses')}</p>}
@@ -236,6 +247,7 @@ function CoursesSection({ courses }: { courses?: Course[] }) {
 function CourseRow({ course: c }: { course: Course }) {
   const { data: subjects } = useSubjects()
   const link = useLinkCourse()
+  const create = useSubjectsFromCourses()
   const subject = subjects?.find((s) => s.id === c.subject_id)
   const [open, setOpen] = useState(false)
   return (
@@ -267,6 +279,12 @@ function CourseRow({ course: c }: { course: Course }) {
             </option>
           ))}
         </Select>
+        {!c.subject_id && (
+          <Button variant="ghost" size="sm" disabled={create.isPending} onClick={() => create.mutate([c.id])}>
+            <Plus className="h-3.5 w-3.5" />
+            {t('study.createSubject')}
+          </Button>
+        )}
         {c.url && <ExternalChip href={c.url} label={t('study.kusss')} />}
         {c.moodle_url && <ExternalChip href={c.moodle_url} label={t('study.moodle')} />}
         {c.file_count > 0 && (

@@ -1,8 +1,8 @@
-import { ArrowLeft, CalendarClock, CalendarDays, Download, ListTree, MoreHorizontal, Pencil, Sigma, Trash2, Upload, Waypoints } from 'lucide-react'
+import { ArrowLeft, CalendarClock, CalendarDays, CircleCheck, Download, ListTree, MoreHorizontal, Pause, Pencil, Play, Sigma, Trash2, Upload, Waypoints } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
-import { useDeletePlan, usePlan, useSetStatus } from '@/api/hooks'
+import { useDeletePlan, usePlan, useSetStatus, useUpdatePlan } from '@/api/hooks'
 import { exportUrl } from '@/api/hooks'
 import type { Status } from '@/api/types'
 import { Button } from '@/components/ui/button'
@@ -31,6 +31,7 @@ export function PlanPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: plan, isLoading } = usePlan(planId)
   const setStatus = useSetStatus(planId)
+  const update = useUpdatePlan(planId)
   const del = useDeletePlan()
   const [editOpen, setEditOpen] = useState(false)
   const [reimportOpen, setReimportOpen] = useState(false)
@@ -113,6 +114,7 @@ export function PlanPage() {
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: plan.subject_color }} />
               <h1 className="truncate text-base leading-tight font-semibold tracking-tight md:text-lg">{plan.title}</h1>
+              {plan.status !== 'active' && <Badge>{t(`plan.state.${plan.status as 'paused' | 'done'}`)}</Badge>}
             </div>
             <div className="mt-0.5 flex items-center gap-2 text-xs whitespace-nowrap text-fg-muted">
               {plan.subject_name !== plan.title && (
@@ -161,6 +163,21 @@ export function PlanPage() {
               <DropdownItem onSelect={() => setReimportOpen(true)}>
                 <Upload className="h-4 w-4" /> {t('plan.reimport')}
               </DropdownItem>
+              <DropdownSeparator />
+              {plan.status === 'active' ? (
+                <>
+                  <DropdownItem onSelect={() => update.mutate({ status: 'paused', clear_exam: false })}>
+                    <Pause className="h-4 w-4" /> {t('plan.pause')}
+                  </DropdownItem>
+                  <DropdownItem onSelect={() => update.mutate({ status: 'done', clear_exam: false })}>
+                    <CircleCheck className="h-4 w-4" /> {t('plan.finish')}
+                  </DropdownItem>
+                </>
+              ) : (
+                <DropdownItem onSelect={() => update.mutate({ status: 'active', clear_exam: false })}>
+                  <Play className="h-4 w-4" /> {plan.status === 'paused' ? t('plan.resume') : t('plan.reopen')}
+                </DropdownItem>
+              )}
               <DropdownSeparator />
               <DropdownLabel>{t('plan.export')}</DropdownLabel>
               <DropdownItem onSelect={() => downloadJson(exportUrl(plan.id, true), `${plan.key}.json`)}>

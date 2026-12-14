@@ -27,6 +27,8 @@ export const en = {
   plan: {
     map: 'Map', outline: 'Outline', schedule: 'Schedule', exam: 'Exam', noExam: 'No exam date', setExam: 'Set exam date', examName: 'Exam name',
     export: 'Export JSON', exportWithProgress: 'With my progress & notes', exportClean: 'Clean (for sharing)', reimport: 'Update from file', delete: 'Delete plan',
+    pause: 'Pause plan', finish: 'Mark as finished', resume: 'Resume plan', reopen: 'Reopen plan',
+    state: { paused: 'Paused', done: 'Finished' },
     progress: '{done} of {total} done', readyCount: '{n} ready', remaining: '{time} remaining', edit: 'Edit plan', title: 'Title',
     capacity: 'Daily study capacity', focus: 'Focus', showAll: 'Show all', direction: 'Direction', collapseAll: 'Collapse all', expandAll: 'Expand all',
     fit: 'Fit view', legend: 'Legend', hierarchyEdge: 'Hierarchy', requiredEdge: 'Required prerequisite', recommendedEdge: 'Recommended', satisfiedEdge: 'Prerequisite done',
@@ -141,6 +143,7 @@ export const en = {
     grades: 'Grades', noGrades: 'No grades yet.', ectsPassed: 'ECTS passed', average: 'Average', averageHint: 'ECTS-weighted, passed final grades',
     preliminary: 'Preliminary', failed: 'Failed', allGrades: 'All grades ({n})',
     deadlinesCard: 'Deadlines', allDates: 'All dates',
+    createSubject: 'Create subject', createSubjects: 'Create subjects for {n} courses', createSubjectsHint: 'One subject per course title (lecture and exercise of the same name share one), linked right away.',
     files: 'Files ({n})', addToDocuments: 'Add to documents', inDocuments: 'In documents', notPdf: 'Not a PDF', filesLinkFirst: 'Link the course to a subject to add PDFs to its documents.',
   },
   exams: {

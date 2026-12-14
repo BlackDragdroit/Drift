@@ -21,6 +21,8 @@ from app.schemas.api import (
     StudyEventOut,
     StudyEventPatch,
     StudyStatusOut,
+    SubjectsFromCoursesIn,
+    SubjectsFromCoursesOut,
     SyncRunOut,
 )
 from app.services import connections, study
@@ -66,6 +68,18 @@ def link_course(course_id: int, body: CourseLinkIn, db: DB, user: CurrentUser) -
     except LookupError as e:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(e)) from e
     return study.course_out(db, course)
+
+
+@router.post("/subjects-from-courses", response_model=SubjectsFromCoursesOut)
+def subjects_from_courses(
+    body: SubjectsFromCoursesIn, db: DB, user: CurrentUser
+) -> SubjectsFromCoursesOut:
+    """Create subjects named after courses (one per title) and link the courses to them."""
+    try:
+        created, linked = study.subjects_from_courses(db, user, body.course_ids)
+    except LookupError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+    return SubjectsFromCoursesOut(created=created, linked=linked)
 
 
 @router.get("/courses/{course_id}/files", response_model=list[CourseFileOut])

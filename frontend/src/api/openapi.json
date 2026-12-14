@@ -4167,6 +4167,48 @@
     }
    }
   },
+  "/api/study/subjects-from-courses": {
+   "post": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Subjects From Courses",
+    "description": "Create subjects named after courses (one per title) and link the courses to them.",
+    "operationId": "subjects_from_courses_api_study_subjects_from_courses_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubjectsFromCoursesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectsFromCoursesOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/study/courses/{course_id}/files": {
    "get": {
     "tags": [
@@ -8931,6 +8973,11 @@
       "type": "integer",
       "title": "Daily Capacity Minutes"
      },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "default": "active"
+     },
      "updated_at": {
       "type": "string",
       "format": "date-time",
@@ -9081,6 +9128,11 @@
       "type": "integer",
       "title": "Daily Capacity Minutes"
      },
+     "status": {
+      "type": "string",
+      "title": "Status",
+      "default": "active"
+     },
      "updated_at": {
       "type": "string",
       "format": "date-time",
@@ -9186,6 +9238,22 @@
        }
       ],
       "title": "Daily Capacity Minutes"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "paused",
+         "done"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
      }
     },
     "type": "object",
@@ -10522,6 +10590,44 @@
     },
     "type": "object",
     "title": "SubjectUpdate"
+   },
+   "SubjectsFromCoursesIn": {
+    "properties": {
+     "course_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Ids"
+     }
+    },
+    "type": "object",
+    "title": "SubjectsFromCoursesIn"
+   },
+   "SubjectsFromCoursesOut": {
+    "properties": {
+     "created": {
+      "type": "integer",
+      "title": "Created"
+     },
+     "linked": {
+      "type": "integer",
+      "title": "Linked"
+     }
+    },
+    "type": "object",
+    "required": [
+     "created",
+     "linked"
+    ],
+    "title": "SubjectsFromCoursesOut"
    },
    "SyncRunOut": {
     "properties": {

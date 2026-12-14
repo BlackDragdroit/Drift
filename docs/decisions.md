@@ -362,3 +362,16 @@ period opens, so its pages can be captured with real data first.
   the announced opening or after three failed submissions, and sends a push with the result.
 - **Log.** Attempts live on the `registrations` row from phase 1 (`log`, `attempts`, `status`).
 
+## 2026-12-14 — Study hub, phase 5a: pausable plans, subjects from courses
+
+- **Plan status** `active | paused | done` (`plans.status`). Only active plans feed Today (due,
+  ready, in progress, exam countdown) and weak spots; paused and finished plans keep their
+  topics, progress and notes untouched and stay listed (after the active ones, dimmed) on the
+  subject. "Done" is the learner's call and may leave topics open. The overall totals still count
+  every plan.
+- **Subjects from courses.** `POST /study/subjects-from-courses` creates one subject per course
+  title (a VL and UE of the same name share one), named after the course, with the next unused
+  palette colour, and links the courses (locked against the sync's guessing). A subject that
+  already has that name is reused instead of duplicated. Without ids it takes every unlinked
+  course of the current semester.
+
