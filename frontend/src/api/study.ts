@@ -23,7 +23,7 @@ export const studyKeys = {
   offers: ['study', 'offers'] as const,
 }
 
-export type EventParams = { days?: number; include_lectures?: boolean; subject_id?: number }
+export type EventParams = { days?: number; include_lectures?: boolean; include_done?: boolean; subject_id?: number; start?: string; end?: string }
 
 export function useStudyStatus() {
   return useQuery({

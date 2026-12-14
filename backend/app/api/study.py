@@ -1,6 +1,6 @@
 """The degree around the learning: courses, dates and grades synced from JKU."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
@@ -111,13 +111,22 @@ def list_events(
     include_lectures: bool = False,
     include_done: bool = False,
     subject_id: int | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
 ) -> list[StudyEventOut]:
+    """Upcoming events (`days`, `past_days`), or with `start` and `end` those of a range."""
     now = utcnow()
+    if start is not None and end is not None:
+        start, end = (_naive_utc(start), _naive_utc(end))
+        if not timedelta(0) <= end - start <= timedelta(days=62):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Range must be 0 to 62 days.")
+    else:
+        start, end = now - timedelta(days=past_days, hours=2), now + timedelta(days=days)
     return study.list_events(
         db,
         user,
-        start=now - timedelta(days=past_days, hours=2),
-        end=now + timedelta(days=days),
+        start=start,
+        end=end,
         include_lectures=include_lectures,
         include_done=include_done,
         subject_id=subject_id,
@@ -181,3 +190,8 @@ def set_exam_auto(offer_id: int, body: ExamAutoIn, db: DB, user: CurrentUser) ->
         raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
     db.refresh(offer)
     return study.offer_out(db, offer)
+
+
+def _naive_utc(value: datetime) -> datetime:
+    """Event times are stored as naive UTC."""
+    return value.astimezone(UTC).replace(tzinfo=None) if value.tzinfo else value

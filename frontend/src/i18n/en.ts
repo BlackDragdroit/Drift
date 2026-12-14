@@ -1,7 +1,7 @@
 /** All UI strings live here so a second language (e.g. `de.ts`) can be added later. */
 export const en = {
   app: { name: 'Drift', tagline: 'Your plans, your pace.' },
-  nav: { home: 'Today', subjects: 'Subjects', study: 'Semester', exams: 'Exams', learn: 'Learn', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System', main: 'Main' },
+  nav: { home: 'Today', subjects: 'Subjects', study: 'Semester', calendar: 'Calendar', exams: 'Exams', learn: 'Learn', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System', main: 'Main' },
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', close: 'Close', back: 'Back', create: 'Create',
     loading: 'Loading…', error: 'Something went wrong.', retry: 'Retry', copy: 'Copy', copied: 'Copied!', search: 'Search',
@@ -117,6 +117,11 @@ export const en = {
     start: 'Start study session', stop: 'Stop', running: 'Studying', since: 'since {time}', actual: 'Studied {time}', estimated: 'estimated {time}', sessions: 'Sessions', noSessions: 'No study sessions yet.',
     stopped: 'Session saved ({time}).', studyingNode: 'Studying: {title}', forNode: 'for this topic', collapse: 'Minimise (click the chip to expand, drag to move)',
     popout: 'Pop out — floats above every other window', popin: 'Back to the tab', popoutVideoHint: 'shows the time only; stop from the tab',
+  },
+  calendar: {
+    title: 'Calendar', previous: 'Previous month', next: 'Next month', subject: 'Subject', allSubjects: 'All subjects',
+    count: '{n} entries', more: '+{n} more', free: 'Nothing on this day.',
+    notConnected: 'No JKU account connected', notConnectedHint: 'The calendar shows your lectures, exams and deadlines from KUSSS and Moodle.',
   },
   semester: {
     subjects: 'Your courses', otherSubjects: 'Other subjects:', allCourses: 'All courses and links',

@@ -4304,6 +4304,7 @@
      "study"
     ],
     "summary": "List Events",
+    "description": "Upcoming events (`days`, `past_days`), or with `start` and `end` those of a range.",
     "operationId": "list_events_api_study_events_get",
     "parameters": [
      {
@@ -4364,6 +4365,40 @@
         }
        ],
        "title": "Subject Id"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
       }
      }
     ],

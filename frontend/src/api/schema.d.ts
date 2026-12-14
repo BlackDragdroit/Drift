@@ -1415,7 +1415,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Events */
+        /**
+         * List Events
+         * @description Upcoming events (`days`, `past_days`), or with `start` and `end` those of a range.
+         */
         get: operations["list_events_api_study_events_get"];
         put?: never;
         post?: never;
@@ -6653,6 +6656,8 @@ export interface operations {
                 include_lectures?: boolean;
                 include_done?: boolean;
                 subject_id?: number | null;
+                start?: string | null;
+                end?: string | null;
             };
             header?: never;
             path?: never;

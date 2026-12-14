@@ -1,4 +1,4 @@
-import { ClipboardCheck, Dumbbell, Ellipsis, GraduationCap, Home, Layers, Library, LogOut, Monitor, Moon, Plus, Search, Settings, Sun, Upload } from 'lucide-react'
+import { CalendarDays, ClipboardCheck, Dumbbell, Ellipsis, GraduationCap, Home, Layers, Library, LogOut, Monitor, Moon, Plus, Search, Settings, Sun, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 
@@ -90,6 +90,7 @@ function Sidebar({ onImport, onSearch }: { onImport: () => void; onSearch: () =>
       <nav className="flex flex-col gap-0.5 px-2" aria-label={t('nav.main')}>
         <SideLink to="/" icon={<Home className="h-4 w-4" />} label={t('nav.home')} end />
         <SideLink to="/study" icon={<GraduationCap className="h-4 w-4" />} label={t('nav.study')} />
+        <SideLink to="/calendar" icon={<CalendarDays className="h-4 w-4" />} label={t('nav.calendar')} />
         <SideLink to="/exams" icon={<ClipboardCheck className="h-4 w-4" />} label={t('nav.exams')} />
       </nav>
       <p className="mt-6 pl-4 text-xs text-fg-subtle">{t('nav.learn')}</p>
@@ -136,7 +137,7 @@ function SideLink({ to, icon, label, end }: { to: string; icon: React.ReactNode;
   )
 }
 
-/** Phone: four destinations and "More" (search, practice, subjects, import, theme, settings, log out). */
+/** Phone: four destinations and "More" (search, calendar, practice, subjects, import, theme, settings, log out). */
 function MobileNav({ onImport, onSearch }: { onImport: () => void; onSearch: () => void }) {
   const item = 'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium text-fg-subtle transition-colors'
   const link = ({ isActive }: { isActive: boolean }) => cn(item, isActive && 'text-fg')
@@ -186,6 +187,12 @@ export function UserMenu({ children, align = 'start', onImport, onSearch }: { ch
           <DropdownItem onSelect={onSearch}>
             <Search className="h-4 w-4" />
             {t('common.search')}
+          </DropdownItem>
+        )}
+        {onSearch && (
+          <DropdownItem onSelect={() => navigate('/calendar')}>
+            <CalendarDays className="h-4 w-4" />
+            {t('nav.calendar')}
           </DropdownItem>
         )}
         {onSearch && (

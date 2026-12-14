@@ -404,3 +404,15 @@ period opens, so its pages can be captured with real data first.
   ECTS, next date, the most relevant exam (registered, else open, else upcoming) and progress.
   The dates follow; the full course list with linking moved below as "All courses and links".
 
+## 2026-12-14 — Study hub, phase 5d: calendar
+
+- **Calendar** (`/calendar`, in the sidebar between Semester and Exams; on the phone under
+  More): a month grid of every JKU date (lectures, exams, deadlines; done deadlines struck
+  through), coloured by subject, filterable by subject and with lectures switchable; the
+  selected day's entries are listed with the usual event rows (mark done, open in Moodle).
+  Month and subject are in the URL (`?m=2027-02&subject=3`).
+- Phone shows dots per day and the day's list below; wider screens show chips (exams tinted in
+  the subject colour). Weeks start on Monday; the grid is always six weeks.
+- `GET /study/events` takes `start` and `end` (with offset, at most 62 days apart) for a range;
+  without them it keeps the "next N days" behaviour.
+
