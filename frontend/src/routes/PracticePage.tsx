@@ -13,6 +13,7 @@ import { Field, Input, Select } from '@/components/ui/input'
 import { Badge, Checkbox, Difficulty, Kbd, ProgressBar, Spinner } from '@/components/ui/misc'
 import { TopicPicker } from '@/features/documents/TopicPicker'
 import { AnswerBox } from '@/features/exercises/AnswerBox'
+import { WeakSpots } from '@/features/exercises/WeakSpots'
 import { FormulaQuickAdd } from '@/features/formulas/FormulaQuickAdd'
 import { RESULT_COLOR } from '@/features/exercises/ExerciseRow'
 import { t } from '@/i18n'
@@ -169,6 +170,7 @@ export function PracticePage() {
           </div>
         </div>
         <p className="mt-3 hidden text-center text-xs text-fg-subtle md:block">{t('practice.shortcuts')}</p>
+        <WeakSpots />
       </main>
     </>
   )

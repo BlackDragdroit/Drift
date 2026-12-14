@@ -1,4 +1,4 @@
-import { Dumbbell, Ellipsis, GraduationCap, Home, Layers, Library, LogOut, Monitor, Moon, Plus, Search, Settings, Sun, Upload } from 'lucide-react'
+import { ClipboardCheck, Dumbbell, Ellipsis, GraduationCap, Home, Layers, Library, LogOut, Monitor, Moon, Plus, Search, Settings, Sun, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 
@@ -89,13 +89,18 @@ function Sidebar({ onImport, onSearch }: { onImport: () => void; onSearch: () =>
       </div>
       <nav className="flex flex-col gap-0.5 px-2" aria-label={t('nav.main')}>
         <SideLink to="/" icon={<Home className="h-4 w-4" />} label={t('nav.home')} end />
-        <SideLink to="/subjects" icon={<Library className="h-4 w-4" />} label={t('nav.subjects')} end />
-        <SideLink to="/practice" icon={<Dumbbell className="h-4 w-4" />} label={t('practice.title')} />
-        <SideLink to="/review" icon={<Layers className="h-4 w-4" />} label={t('cards.title')} />
         <SideLink to="/study" icon={<GraduationCap className="h-4 w-4" />} label={t('nav.study')} />
+        <SideLink to="/exams" icon={<ClipboardCheck className="h-4 w-4" />} label={t('nav.exams')} />
+      </nav>
+      <p className="mt-6 pl-4 text-xs text-fg-subtle">{t('nav.learn')}</p>
+      <nav className="mt-1 flex flex-col gap-0.5 px-2" aria-label={t('nav.learn')}>
+        <SideLink to="/review" icon={<Layers className="h-4 w-4" />} label={t('cards.title')} />
+        <SideLink to="/practice" icon={<Dumbbell className="h-4 w-4" />} label={t('practice.title')} />
       </nav>
       <div className="mt-6 flex items-center justify-between pr-3 pl-4 text-xs text-fg-subtle">
-        <span>{t('nav.subjects')}</span>
+        <NavLink to="/subjects" end className={({ isActive }) => cn('transition-colors hover:text-fg', isActive && 'font-medium text-fg')}>
+          {t('nav.subjects')}
+        </NavLink>
         <Tooltip content={t('dashboard.importPlan')}>
           <button onClick={onImport} className="rounded-full p-1 transition-colors hover:bg-bg-sunken hover:text-fg" aria-label={t('dashboard.importPlan')}>
             <Plus className="h-3.5 w-3.5" />
@@ -131,7 +136,7 @@ function SideLink({ to, icon, label, end }: { to: string; icon: React.ReactNode;
   )
 }
 
-/** Phone: four destinations and "More" (search, import, theme, settings, log out). */
+/** Phone: four destinations and "More" (search, practice, subjects, import, theme, settings, log out). */
 function MobileNav({ onImport, onSearch }: { onImport: () => void; onSearch: () => void }) {
   const item = 'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium text-fg-subtle transition-colors'
   const link = ({ isActive }: { isActive: boolean }) => cn(item, isActive && 'text-fg')
@@ -141,13 +146,13 @@ function MobileNav({ onImport, onSearch }: { onImport: () => void; onSearch: () 
         <Home className="h-5 w-5" />
         {t('nav.home')}
       </NavLink>
-      <NavLink to="/subjects" className={link}>
-        <Library className="h-5 w-5" />
-        {t('nav.subjects')}
+      <NavLink to="/study" className={link}>
+        <GraduationCap className="h-5 w-5" />
+        {t('nav.study')}
       </NavLink>
-      <NavLink to="/practice" className={link}>
-        <Dumbbell className="h-5 w-5" />
-        {t('practice.title')}
+      <NavLink to="/exams" className={link}>
+        <ClipboardCheck className="h-5 w-5" />
+        {t('nav.exams')}
       </NavLink>
       <NavLink to="/review" className={link}>
         <Layers className="h-5 w-5" />
@@ -184,9 +189,15 @@ export function UserMenu({ children, align = 'start', onImport, onSearch }: { ch
           </DropdownItem>
         )}
         {onSearch && (
-          <DropdownItem onSelect={() => navigate('/study')}>
-            <GraduationCap className="h-4 w-4" />
-            {t('nav.study')}
+          <DropdownItem onSelect={() => navigate('/practice')}>
+            <Dumbbell className="h-4 w-4" />
+            {t('practice.title')}
+          </DropdownItem>
+        )}
+        {onSearch && (
+          <DropdownItem onSelect={() => navigate('/subjects')}>
+            <Library className="h-4 w-4" />
+            {t('nav.subjects')}
           </DropdownItem>
         )}
         {onImport && (

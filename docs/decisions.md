@@ -375,3 +375,18 @@ period opens, so its pages can be captured with real data first.
   already has that name is reused instead of duplicated. Without ids it takes every unlinked
   course of the current semester.
 
+## 2026-12-14 — Study hub, phase 5b: navigation and Today
+
+- **Navigation follows the degree, not the app.** Sidebar: Today, Semester (the former Studies
+  page: dates and courses), Exams (registrations and grades, new page); then a "Learn" group
+  (Flashcards, Practice); then the subjects. Phone: Today, Semester, Exams, Cards, and More
+  (search, Practice, Subjects, import, theme, settings). The Subjects index moved to the section
+  label and the More menu: subjects are reached through their course or the list.
+- **Today** answers "what now": *Learn next* (one topic per subject with an active plan: due in
+  the schedule, else in progress, else ready; nearest exam first; with LearnHarness enabled the
+  first card's main action is "Learn" in LearnHarness), *Today and tomorrow* (lectures, exams,
+  deadlines from JKU), *To do* (open or armed exam registrations, deadlines in the next 7 days).
+  The aside keeps streak, flashcards, plan exam countdowns and totals.
+- **Weak spots and retries** left Today for the Practice page, where Drift's own exercises are;
+  learning leads with LearnHarness (roadmap, phase 5).
+

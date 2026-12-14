@@ -23,7 +23,7 @@ import { parseUtc } from '@/lib/utils'
 type Kind = 'plan' | 'learn' | 'practice'
 
 /** Goal prompt → create the LearnHarness session → open it in a new tab. */
-function StartDialog({ open, onOpenChange, kind, subjectId, nodeId }: { open: boolean; onOpenChange: (o: boolean) => void; kind: Kind; subjectId?: number; nodeId?: number }) {
+export function StartDialog({ open, onOpenChange, kind, subjectId, nodeId }: { open: boolean; onOpenChange: (o: boolean) => void; kind: Kind; subjectId?: number; nodeId?: number }) {
   const create = useCreateLhSession()
   const [goal, setGoal] = useState('')
 

@@ -1,133 +1,70 @@
-import { AlertTriangle, ArrowRight, CalendarClock, Flame, Layers, Plus, Sparkles, Target, Upload } from 'lucide-react'
-import { useState } from 'react'
+import { AlarmClock, AlertTriangle, ArrowRight, CalendarClock, Flame, GraduationCap, Layers, Plus, Sparkles, Upload } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 
-import { useDashboardV2, type DashboardNode } from '@/api/learning'
+import { useLhStatus } from '@/api/hub'
+import { type DashboardNode, useDashboardV2 } from '@/api/learning'
+import { type ExamOffer, useExamOffers, useStudyEvents, useStudyStatus } from '@/api/study'
 import type { Status } from '@/api/types'
 import { PageHeader } from '@/components/layout/AppShell'
 import { StatusDot } from '@/components/StatusControl'
 import { Button } from '@/components/ui/button'
-import { Badge, Difficulty, EmptyState, ProgressBar, Spinner } from '@/components/ui/misc'
-import { ExerciseDialog } from '@/features/exercises/ExerciseDialog'
-import { StudyDeadlines } from '@/features/study/StudyDeadlines'
-import { RESULT_COLOR } from '@/features/exercises/ExerciseRow'
+import { Badge, EmptyState, ProgressBar, Spinner } from '@/components/ui/misc'
+import { StartDialog } from '@/features/learnharness/LearnHarness'
+import { EventRow } from '@/features/study/EventRow'
+import { dayLabel, groupByDay, localDay } from '@/features/study/time'
 import { t } from '@/i18n'
-import { cn, formatDate, formatMinutes } from '@/lib/utils'
+import { cn, formatDate, formatMinutes, parseUtc } from '@/lib/utils'
 
+/** Today: what is on (lectures, deadlines, exams), what needs doing, and what to learn next. */
 export function DashboardPage() {
   const { data, isLoading } = useDashboardV2()
+  const { data: status } = useStudyStatus()
+  const connected = !!status?.connected
   const { openImport } = useOutletContext<{ openImport: () => void }>()
-  const [exerciseId, setExerciseId] = useState<number | null>(null)
-  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  const [today] = useState(() => new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }))
+  const empty = data && data.subjects_count === 0 && status && !connected
 
   return (
     <>
-      <PageHeader
-        title={t('dashboard.title')}
-        subtitle={today}
-        actions={
-          <>
-            {data && data.exercises_total > 0 && (
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/practice?mode=exam&autostart=1">
-                  <Sparkles className="h-4 w-4" /> <span className="hidden sm:inline">{t('dashboard2.quickPractice')}</span>
-                </Link>
-              </Button>
-            )}
-            <Button variant="outline" size="sm" onClick={openImport}>
-              <Upload className="h-4 w-4" /> <span className="hidden sm:inline">{t('dashboard.importPlan')}</span>
-            </Button>
-          </>
-        }
-      />
+      <PageHeader title={t('dashboard.title')} subtitle={today} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
         {isLoading && (
           <div className="flex justify-center py-20 text-fg-muted">
             <Spinner className="h-5 w-5" />
           </div>
         )}
-        {data && data.subjects_count === 0 && (
+        {empty && (
           <EmptyState
             icon={<Sparkles className="h-8 w-8" />}
             title={t('dashboard.empty')}
-            hint={t('dashboard.emptyHint')}
+            hint={t('today.emptyHint')}
             action={
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 <Button variant="outline" asChild>
                   <Link to="/subjects"><Plus className="h-4 w-4" /> {t('dashboard.newSubject')}</Link>
                 </Button>
-                <Button variant="primary" onClick={openImport}>
+                <Button variant="outline" onClick={openImport}>
                   <Upload className="h-4 w-4" /> {t('dashboard.importPlan')}
                 </Button>
+                {status?.available && (
+                  <Button variant="primary" asChild>
+                    <Link to="/settings"><GraduationCap className="h-4 w-4" /> {t('today.connectJku')}</Link>
+                  </Button>
+                )}
               </div>
             }
           />
         )}
-        {data && data.subjects_count > 0 && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {data && !empty && (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="min-w-0 space-y-8">
-              {data.due_today.length > 0 && (
-                <Section title={t('dashboard2.dueToday')} count={data.due_today.length}>
-                  <NodeList nodes={data.due_today} />
-                </Section>
-              )}
-              {data.in_progress.length > 0 && (
-                <Section title={t('dashboard.inProgress')} count={data.in_progress.length}>
-                  <NodeList nodes={data.in_progress} />
-                </Section>
-              )}
-              <Section title={t('dashboard.readyToLearn')} count={data.ready.length} empty={data.due_today.length ? undefined : t('dashboard.nothingReady')}>
-                {data.ready.length > 0 && <NodeList nodes={data.ready} />}
-              </Section>
-
-              {(data.weak_spots.length > 0 || data.retry_exercises.length > 0) && (
-                <Section title={t('dashboard2.weakSpots')} count={data.weak_spots.length} hint={t('dashboard2.weakHint')}>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <ul className="min-w-0 space-y-2">
-                      {data.weak_spots.map((w) => (
-                        <li key={w.node_id}>
-                          <Link to={`/plans/${w.plan_id}?node=${w.node_id}`} className="card flex items-center gap-3 p-3 transition-colors hover:border-line-strong">
-                            <Target className="h-4 w-4 shrink-0 text-negative" />
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-medium">{w.title}</span>
-                              <span className="block truncate text-xs text-fg-muted">{w.plan_title.startsWith(w.subject_name) ? w.plan_title : `${w.subject_name} · ${w.plan_title}`}</span>
-                            </span>
-                            <span className="flex shrink-0 flex-col items-end text-xs">
-                              <span className="font-semibold text-negative">{Math.round(w.score * 100)}%</span>
-                              <span className="text-fg-subtle">{t('dashboard2.weakCount', { failed: w.failed, n: w.attempts })}</span>
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                      {data.weak_spots.length === 0 && <li className="rounded-xl border border-dashed px-4 py-5 text-sm text-fg-muted">{t('dashboard2.noWeak')}</li>}
-                    </ul>
-                    {data.retry_exercises.length > 0 && (
-                      <div>
-                        <p className="mb-1.5 label">{t('dashboard2.retry')}</p>
-                        <ul className="card divide-y">
-                          {data.retry_exercises.map((e) => (
-                            <li key={e.id}>
-                              <button onClick={() => setExerciseId(e.id)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-bg-sunken">
-                                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: RESULT_COLOR[e.last_result] }} />
-                                <span className="min-w-0 flex-1 truncate">
-                                  {e.number && <span className="mr-1.5 text-xs text-fg-subtle">{e.number}</span>}
-                                  {e.title}
-                                </span>
-                                <span className="shrink-0 text-xs text-fg-subtle">{e.subject_name}</span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </Section>
-              )}
+              <NextUp data={data} />
+              {connected && <Agenda />}
+              {connected && <ToDo />}
             </div>
-
             <aside className="space-y-5">
               <StreakCard streak={data.streak} />
-              <StudyDeadlines />
               {(data.flashcards_due > 0 || data.flashcards_new > 0) && (
                 <Link to="/review" className="card flex items-center gap-3 p-4 transition-colors hover:border-line-strong">
                   <Layers className="h-5 w-5 text-fg-muted" />
@@ -138,7 +75,8 @@ export function DashboardPage() {
                   <ArrowRight className="h-4 w-4 text-fg-subtle" />
                 </Link>
               )}
-              <Section title={t('dashboard.upcomingExams')} count={data.exams.length}>
+              {data.exams.length > 0 && (
+              <Section title={t('dashboard.upcomingExams')}>
                 <div className="space-y-2">
                   {data.exams.map((e) => (
                     <Link key={e.plan_id} to={`/plans/${e.plan_id}/schedule`} className="card block p-3.5 transition-colors hover:border-line-strong">
@@ -168,6 +106,7 @@ export function DashboardPage() {
                   ))}
                 </div>
               </Section>
+              )}
               <div className="card p-4 text-sm">
                 <p className="text-xs font-medium text-fg-subtle">Overall</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
@@ -183,10 +122,155 @@ export function DashboardPage() {
           </div>
         )}
       </main>
-      <ExerciseDialog exerciseId={exerciseId} onClose={() => setExerciseId(null)} />
     </>
   )
 }
+
+// ----------------------------------------------------------------------------- learn next
+
+type Pick = { node: DashboardNode; reason: 'due' | 'progress' | 'ready' }
+
+/** One topic per subject: due today first, then what is in progress, then what is unblocked. */
+function NextUp({ data }: { data: NonNullable<ReturnType<typeof useDashboardV2>['data']> }) {
+  const { data: lh } = useLhStatus()
+  const [learn, setLearn] = useState<number | null>(null)
+  const picks = useMemo(() => {
+    const bySubject = new Map<number, Pick>()
+    const add = (nodes: DashboardNode[], reason: Pick['reason']) => nodes.forEach((n) => bySubject.has(n.subject_id) || bySubject.set(n.subject_id, { node: n, reason }))
+    add(data.due_today, 'due')
+    add(data.in_progress, 'progress')
+    add(data.ready, 'ready')
+    const examDay = new Map(data.exams.map((e) => [e.plan_id, e.days_left]))
+    return [...bySubject.values()].sort((a, b) => (examDay.get(a.node.plan_id) ?? 999) - (examDay.get(b.node.plan_id) ?? 999)).slice(0, 4)
+  }, [data])
+  const examFor = (planId: number) => data.exams.find((e) => e.plan_id === planId)
+  return (
+    <Section title={t('today.nextUp')} hint={lh?.enabled ? t('today.nextUpHint') : undefined}>
+      {picks.length === 0 ? (
+        <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-fg-muted">{t('today.nothingToLearn')}</p>
+      ) : (
+        <ul className={cn('grid grid-cols-1 gap-3', picks.length > 1 && 'sm:grid-cols-2')}>
+          {picks.map(({ node: n, reason }, i) => {
+            const exam = examFor(n.plan_id)
+            return (
+              <li key={n.node_id} className="card flex min-w-0 flex-col p-4">
+                <p className="flex items-center gap-1.5 text-xs text-fg-muted">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: n.subject_color }} aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{n.subject_name}</span>
+                  {exam && (
+                    <Badge color={exam.days_left <= 7 ? 'var(--negative)' : undefined}>
+                      <CalendarClock className="h-3 w-3" />
+                      {exam.days_left === 0 ? t('dashboard.examToday') : t('dashboard.daysLeft', { n: exam.days_left })}
+                    </Badge>
+                  )}
+                </p>
+                <Link to={`/plans/${n.plan_id}?node=${n.node_id}`} className="mt-2 flex items-start gap-2 hover:underline">
+                  <StatusDot status={n.status as Status} />
+                  <span className="min-w-0 text-sm leading-snug font-medium">{n.title}</span>
+                </Link>
+                <p className="mt-1 text-xs text-fg-muted">
+                  {t(`today.reason.${reason}`)}
+                  {n.estimated_minutes > 0 && ` · ${formatMinutes(n.estimated_minutes)}`}
+                </p>
+                <div className="mt-auto flex items-center gap-2 pt-3">
+                  {lh?.enabled ? (
+                    <Button size="sm" variant={i === 0 ? 'primary' : 'outline'} onClick={() => setLearn(n.node_id)}>
+                      <GraduationCap className="h-4 w-4" /> {t('lh.learn')}
+                    </Button>
+                  ) : (
+                    <Button size="sm" variant={i === 0 ? 'primary' : 'outline'} asChild>
+                      <Link to={`/plans/${n.plan_id}?node=${n.node_id}`}>{t('today.open')}</Link>
+                    </Button>
+                  )}
+                  {lh?.enabled && (
+                    <Button size="sm" variant="ghost" asChild>
+                      <Link to={`/plans/${n.plan_id}?node=${n.node_id}`}>{t('today.open')}</Link>
+                    </Button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <StartDialog open={learn !== null} onOpenChange={(o) => !o && setLearn(null)} kind="learn" nodeId={learn ?? undefined} />
+    </Section>
+  )
+}
+
+// ----------------------------------------------------------------------------- today and tomorrow
+
+function Agenda() {
+  const { data: events } = useStudyEvents({ days: 2, include_lectures: true })
+  const [keep] = useState(() => {
+    const now = new Date()
+    return new Set([0, 1].map((d) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + d).toDateString()))
+  })
+  const groups = useMemo(() => groupByDay((events ?? []).filter((e) => keep.has(localDay(e.starts_at).toDateString()))), [events, keep])
+  return (
+    <Section title={t('today.agenda')}>
+      {!events && <Spinner />}
+      {events && groups.length === 0 && <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-fg-muted">{t('today.nothingScheduled')}</p>}
+      <div className="space-y-5">
+        {groups.map(([day, items]) => (
+          <div key={day}>
+            <p className="mb-1.5 label">{dayLabel(items[0].starts_at)}</p>
+            <ul className="card divide-y">
+              {items.map((e) => (
+                <EventRow key={e.id} event={e} />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+// ----------------------------------------------------------------------------- to do
+
+/** Open exam registrations, armed auto-registrations and deadlines of the next week. */
+function ToDo() {
+  const { data: offers } = useExamOffers()
+  const { data: events } = useStudyEvents({ days: 7 })
+  const regs = (offers ?? []).filter((o) => o.state === 'open' || o.state === 'full' || (o.auto && o.auto_status === 'planned'))
+  const deadlines = (events ?? []).filter((e) => e.kind === 'deadline' && !e.done)
+  if (regs.length === 0 && deadlines.length === 0) return null
+  return (
+    <Section title={t('today.todo')}>
+      <ul className="card divide-y">
+        {regs.map((o) => (
+          <RegistrationRow key={o.id} offer={o} />
+        ))}
+        {deadlines.map((e) => (
+          <EventRow key={e.id} event={e} />
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+function RegistrationRow({ offer: o }: { offer: ExamOffer }) {
+  const armed = o.auto && o.auto_status === 'planned'
+  const until = o.window_end ? parseUtc(o.window_end).toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–'
+  const opens = o.window_start ? parseUtc(o.window_start).toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–'
+  return (
+    <li>
+      <Link to="/exams" className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-bg-sunken">
+        {armed ? <AlarmClock className="h-4 w-4 shrink-0 text-info" /> : <GraduationCap className="h-4 w-4 shrink-0 text-fg-muted" />}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{t('today.register', { title: o.title })}</span>
+          <span className={cn('block truncate text-xs', armed ? 'text-info' : 'text-fg-muted')}>
+            {formatDate(o.starts_at.slice(0, 10))} · {armed ? t('exams.state.armed', { when: opens }) : t('exams.state.open', { when: until })}
+          </span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-fg-subtle" />
+      </Link>
+    </li>
+  )
+}
+
+// ----------------------------------------------------------------------------- bits
 
 function StreakCard({ streak }: { streak: { current: number; longest: number; active_today: boolean; minutes_today: number; days: string[] } }) {
   const last7 = Array.from({ length: 7 }, (_, i) => {
@@ -231,31 +315,3 @@ function Section({ title, count, empty, hint, children }: { title: string; count
   )
 }
 
-function NodeList({ nodes }: { nodes: DashboardNode[] }) {
-  return (
-    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {nodes.map((n) => (
-        <li key={n.node_id} className="min-w-0">
-          <Link
-            to={`/plans/${n.plan_id}?node=${n.node_id}`}
-            className="group card flex items-center gap-3 p-3 transition-colors hover:border-line-strong"
-          >
-            <StatusDot status={n.status as Status} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{n.title}</p>
-              <p className="flex items-center gap-1.5 text-xs text-fg-muted">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: n.subject_color }} aria-hidden />
-                <span className="truncate">{n.plan_title.startsWith(n.subject_name) ? n.plan_title : `${n.subject_name} · ${n.plan_title}`}</span>
-              </p>
-            </div>
-            <div className="hidden shrink-0 flex-col items-end gap-1 text-[13px] text-fg-muted sm:flex">
-              {n.estimated_minutes > 0 && <span>{formatMinutes(n.estimated_minutes)}</span>}
-              <Difficulty value={n.difficulty} />
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}

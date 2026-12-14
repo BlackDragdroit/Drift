@@ -10,6 +10,7 @@ import { PracticePage } from './routes/PracticePage'
 import { ReviewCardsPage } from './routes/ReviewCardsPage'
 import { SettingsPage } from './routes/SettingsPage'
 import { StudyPage } from './routes/StudyPage'
+import { ExamsPage } from './routes/ExamsPage'
 import { ReviewPage } from './routes/ReviewPage'
 import { SubjectPage } from './routes/SubjectPage'
 import { SubjectsPage } from './routes/SubjectsPage'
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
       { path: '/practice', element: <PracticePage /> },
       { path: '/review', element: <ReviewCardsPage /> },
       { path: '/study', element: <StudyPage /> },
+      { path: '/exams', element: <ExamsPage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/index.html', element: <Navigate to="/" replace /> },
       { path: '*', element: <NotFoundPage /> },

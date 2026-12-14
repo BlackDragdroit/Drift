@@ -1,7 +1,7 @@
 /** All UI strings live here so a second language (e.g. `de.ts`) can be added later. */
 export const en = {
   app: { name: 'Drift', tagline: 'Your plans, your pace.' },
-  nav: { home: 'Home', subjects: 'Subjects', study: 'Studies', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System', main: 'Main' },
+  nav: { home: 'Today', subjects: 'Subjects', study: 'Semester', exams: 'Exams', learn: 'Learn', settings: 'Settings', logout: 'Log out', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System', main: 'Main' },
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', close: 'Close', back: 'Back', create: 'Create',
     loading: 'Loading…', error: 'Something went wrong.', retry: 'Retry', copy: 'Copy', copied: 'Copied!', search: 'Search',
@@ -118,6 +118,12 @@ export const en = {
     stopped: 'Session saved ({time}).', studyingNode: 'Studying: {title}', forNode: 'for this topic', collapse: 'Minimise (click the chip to expand, drag to move)',
     popout: 'Pop out — floats above every other window', popin: 'Back to the tab', popoutVideoHint: 'shows the time only; stop from the tab',
   },
+  today: {
+    nextUp: 'Learn next', nextUpHint: 'one topic per subject, nearest exam first', nothingToLearn: 'Nothing to learn right now. Import a plan or resume a paused one.',
+    reason: { due: 'Due today in your schedule', progress: 'In progress', ready: 'Ready to start' }, open: 'Open topic',
+    agenda: 'Today and tomorrow', nothingScheduled: 'Nothing scheduled today or tomorrow.', todo: 'To do', register: 'Register: {title}',
+    emptyHint: 'Connect your JKU account to bring in your courses and dates, or create a subject and import a learning plan.', connectJku: 'Connect JKU',
+  },
   dashboard2: {
     dueToday: 'Due today', streak: 'Streak', days: '{n} days', day: '1 day', bestStreak: 'best {n}', minutesToday: 'today', weakSpots: 'Weak spots', weakHint: 'Topics with the most failed exercises recently.',
     retry: 'Retry these exercises', noWeak: 'No weak spots — keep logging attempts and this fills in.', quickPractice: 'Quick exam mix', continueSession: 'Session running',
@@ -130,7 +136,7 @@ export const en = {
     reviewNode: 'Review this topic', reviewAll: 'Review all due', retrievability: 'recall {p}%', source: { plan: 'from plan', manual: 'yours', generated: 'AI' },
   },
   study: {
-    title: 'Studies', subtitle: '{semester} · synced {when}', neverSynced: 'Not synced yet', syncNow: 'Sync now', syncing: 'Syncing…',
+    title: 'Semester', subtitle: '{semester} · synced {when}', neverSynced: 'Not synced yet', syncNow: 'Sync now', syncing: 'Syncing…',
     notConnected: 'Connect your JKU account', notConnectedHint: 'Drift reads your courses, timetable, exam dates and grades from KUSSS, and deadlines and new PDFs from Moodle. It only reads; registering is a separate step you confirm.',
     openSettings: 'Open settings', off: 'Connections are off on this server (CREDENTIALS_KEY is not set).',
     problems: 'The last sync had problems', comingUp: 'Coming up', nothingComingUp: 'No exams or deadlines in the next {n} days.',
@@ -147,7 +153,7 @@ export const en = {
     files: 'Files ({n})', addToDocuments: 'Add to documents', inDocuments: 'In documents', notPdf: 'Not a PDF', filesLinkFirst: 'Link the course to a subject to add PDFs to its documents.',
   },
   exams: {
-    title: 'Exam registrations', hint: 'Exam dates of your courses from KUSSS. Drift registers only the exact date you confirm, checks KUSSS right before sending, and never signs you off.',
+    pageTitle: 'Exams and grades', title: 'Exam registrations', hint: 'Exam dates of your courses from KUSSS. Drift registers only the exact date you confirm, checks KUSSS right before sending, and never signs you off.',
     none: 'No exam dates listed for your courses.', showClosed: 'Show closed ({n})',
     register: 'Register…', autoOn: 'Register automatically', autoOff: 'Stop auto-registering',
     places: '{n} of {max} places taken', registeredCount: '{n} registered', signoffUntil: 'sign-off until {when}',
