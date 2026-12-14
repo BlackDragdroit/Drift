@@ -24,7 +24,15 @@ from app.models.base import utcnow
 from app.models.connection import ExternalAccount
 from app.models.document import Document
 from app.models.plan import Plan
-from app.models.study import Course, Grade, Semester, StudyEvent, SyncedFile
+from app.models.study import (
+    Course,
+    ExamOffer,
+    Grade,
+    Registration,
+    Semester,
+    StudyEvent,
+    SyncedFile,
+)
 from app.models.subject import Subject
 from app.services import connections
 from app.services.jku import kusss, moodle
@@ -94,6 +102,7 @@ class Sync:
         self.report = SyncReport()
         self.notify = account.last_ok_at is not None  # no flood of news on the first run
         self.now = utcnow()
+        self.registrations: list[kusss.ExamRegistration] | None = None
 
     # ---- helpers
 
@@ -225,6 +234,7 @@ class Sync:
 
     def exam_registrations(self) -> None:
         regs = kusss.parse_exam_registrations(self.s.kusss("szexaminationlist.action"))
+        self.registrations = regs
         courses = self._courses_by_lva()
         exams = list(
             self.db.scalars(
@@ -286,6 +296,13 @@ class Sync:
                 plan.exam_name = plan.exam_name or reg.title[:120]
                 n += 1
         return n
+
+    # ---- KUSSS: exam dates open (or opening) for registration
+
+    def exam_offers(self) -> None:
+        page, params = kusss.EXAM_SEARCH
+        _token, offers = kusss.parse_exam_offers(self.s.kusss(page, params))
+        apply_exam_offers(self, offers, self.registrations)
 
     # ---- KUSSS: grades
 
@@ -565,9 +582,86 @@ def import_file(db: Session, user_id: int, file_id: int) -> SyncedFile:
     return row
 
 
+# --------------------------------------------------------------------------- exam offers
+
+
+def is_registered(offer: kusss.ExamOffer | ExamOffer, regs: list[kusss.ExamRegistration]) -> bool:
+    on = offer.on if isinstance(offer, kusss.ExamOffer) else _local_date(offer.starts_at)
+    return any(r.lva_number == offer.lva_number and r.on == on for r in regs)
+
+
+def apply_exam_offers(
+    sync: Sync, offers: list[kusss.ExamOffer], regs: list[kusss.ExamRegistration] | None
+) -> None:
+    """Upsert the exam dates KUSSS lists; drop the ones it stopped listing (keeping a date
+    with an armed auto-registration until it is over)."""
+    db, user_id = sync.db, sync.user_id
+    courses = sync._courses_by_lva()
+    existing = {o.key: o for o in db.scalars(select(ExamOffer).where(ExamOffer.user_id == user_id))}
+    seen: set[str] = set()
+    for o in offers:
+        if o.key in seen:
+            continue
+        seen.add(o.key)
+        row = existing.get(o.key)
+        was_open = bool(row and row.exam_id)
+        if row is None:
+            row = ExamOffer(user_id=user_id, key=o.key)
+            db.add(row)
+            sync.report.add("exam_offers_new")
+        course = courses.get((o.lva_number, o.semester))
+        row.course_id = course.id if course else row.course_id
+        row.exam_id = o.exam_id or ""
+        row.title, row.lva_number, row.semester = o.title[:255], o.lva_number, o.semester
+        row.starts_at, row.ends_at, row.location = o.starts_at, o.ends_at, o.location[:255]
+        row.note = o.note
+        row.skz, row.skz_label = o.skz or "", o.skz_label[:64]
+        row.capacity, row.registered_count = o.capacity, o.registered_count
+        row.signoff_until, row.window_start, row.window_end = (
+            o.signoff_until,
+            o.window_start,
+            o.window_end,
+        )
+        if regs is not None:
+            row.registered = is_registered(o, regs)
+        row.last_seen_at = sync.now
+        if o.exam_id and not was_open and not row.registered and sync.notify and course:
+            sync.report.news.append(
+                (
+                    f"Registration open: {o.title}",
+                    f"{o.on.strftime('%d.%m.%Y')} {o.time_from} {o.location}".strip(),
+                    "/study",
+                )
+            )
+    armed = {
+        r.target_external_id
+        for r in db.scalars(
+            select(Registration).where(
+                Registration.user_id == user_id,
+                Registration.kind == "exam",
+                Registration.mode == "auto",
+                Registration.status == "planned",
+            )
+        )
+    }
+    for key, row in existing.items():
+        if key not in seen and not (key in armed and row.starts_at > sync.now):
+            db.delete(row)
+            sync.report.add("exam_offers_removed")
+    sync.report.add("exam_offers", len(seen))
+
+
 # --------------------------------------------------------------------------- entry points
 
-STEPS = ("courses", "calendar", "exam_registrations", "grades", "moodle", "files")
+STEPS = (
+    "courses",
+    "calendar",
+    "exam_registrations",
+    "exam_offers",
+    "grades",
+    "moodle",
+    "files",
+)
 
 
 def run_for_account(

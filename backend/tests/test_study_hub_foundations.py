@@ -192,7 +192,7 @@ def test_scheduler_records_runs_and_skips(db_session):
 
 def test_task_endpoints(auth_client: TestClient):
     tasks = auth_client.get("/api/tasks").json()
-    assert [t["name"] for t in tasks] == ["maintenance", "jku_sync"]
+    assert [t["name"] for t in tasks] == ["maintenance", "jku_sync", "jku_autoreg"]
     assert auth_client.post("/api/tasks/maintenance/run").status_code == 202
     runs = auth_client.get("/api/tasks/runs").json()
     assert runs and runs[0]["task"] == "maintenance" and runs[0]["status"] == "ok"

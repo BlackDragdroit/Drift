@@ -37,8 +37,12 @@ KUSSS_READ_PAGES = frozenset(
         "ical-multi-form-sz.action",
         "assignment-results.action",
         "timetable-start.action",
+        "szsearchexam.action",
     }
 )
+# The one page Drift ever sends a form to. Signing off (`examinationregunreg.action`), course
+# registration and above all `disenroll-study.action` are not reachable from this module.
+KUSSS_EXAM_REGISTER = "examinationreg.action"
 PAUSE_SECONDS = 1.0
 
 
@@ -150,6 +154,31 @@ class JkuSession:
         host = urlparse(str(r.url)).hostname
         if host != "www.kusss.jku.at" or "logout-confirm.action" not in r.text:
             raise SessionExpired("The KUSSS session has ended.")
+        return r.text
+
+    def register_exam(self, token: str, exam_id: str, skz: str) -> str:
+        """Submit KUSSS's exam registration form for exactly one exam. Returns the answer page.
+
+        The caller must have read the form just before (fresh `token`) and checked the exam.
+        """
+        if not re.fullmatch(r"\d{1,12}", exam_id) or not re.fullmatch(r"\d{1,6}", skz):
+            raise JkuError("Unexpected exam or study programme id.")
+        if not re.fullmatch(r"[0-9a-fA-F]{8,64}", token or ""):
+            raise JkuError("The registration form has no valid token.")
+        self._wait()
+        try:
+            r = self.client.post(
+                KUSSS + KUSSS_EXAM_REGISTER,
+                data={"token": token, f"examreg_action.{exam_id}": "on", f"skz.{exam_id}": skz},
+                headers={"Referer": KUSSS + "szsearchexam.action?search=true&searchType=mylvas"},
+            )
+        except httpx.HTTPError as e:
+            raise JkuError(f"KUSSS did not answer ({type(e).__name__}).") from e
+        host = urlparse(str(r.url)).hostname
+        if host != "www.kusss.jku.at" or "logout-confirm.action" not in r.text:
+            raise SessionExpired("The KUSSS session has ended.")
+        if r.status_code >= 400:
+            raise JkuError(f"KUSSS answered {r.status_code}.")
         return r.text
 
     def kusss_calendar(self, url: str) -> str:

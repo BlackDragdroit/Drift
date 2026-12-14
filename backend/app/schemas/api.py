@@ -1003,4 +1003,41 @@ class CourseFileOut(BaseModel):
     document_id: int | None
 
 
+class ExamOfferOut(BaseModel):
+    id: int
+    key: str
+    course_id: int | None
+    subject_id: int | None
+    title: str
+    lva_number: str
+    semester: str
+    starts_at: datetime
+    ends_at: datetime | None
+    location: str
+    note: str
+    skz_label: str
+    capacity: int | None
+    registered_count: int | None
+    signoff_until: datetime | None
+    window_start: datetime | None
+    window_end: datetime | None
+    # registered | open | full | upcoming | closed
+    state: str
+    auto: bool
+    auto_status: str | None  # planned | registered | failed
+    last_message: str | None
+    last_ok: bool | None
+    last_at: datetime | None
+
+
+class ExamRegisterIn(BaseModel):
+    key: str = Field(max_length=96)
+    dry_run: bool = False
+
+
+class ExamAutoIn(BaseModel):
+    key: str = Field(max_length=96)
+    on: bool
+
+
 CourseOut.model_rebuild()

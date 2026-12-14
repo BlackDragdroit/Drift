@@ -37,6 +37,7 @@ class Task:
     interval: timedelta
     func: TaskFn
     description: str = ""
+    quiet: bool = False  # a skipped run leaves no row (for tasks that check every minute)
 
 
 class Scheduler:
@@ -102,6 +103,10 @@ class Scheduler:
                     run.status, run.counts = "ok", counts
                 except SkipRun as e:
                     db.rollback()
+                    if task.quiet and trigger == "schedule":
+                        db.delete(run)
+                        db.commit()
+                        return None
                     run.status, run.message = "skipped", str(e)
                 except Exception as e:
                     db.rollback()
@@ -150,5 +155,22 @@ scheduler.register(
         jku_sync,
         "Reads courses, dates, exams and grades from KUSSS, and deadlines and new PDFs from "
         "Moodle.",
+    )
+)
+
+
+def jku_autoreg(db: Session) -> dict[str, Any]:
+    from app.services.jku.registration import auto_task
+
+    return auto_task(db)
+
+
+scheduler.register(
+    Task(
+        "jku_autoreg",
+        timedelta(minutes=1),
+        jku_autoreg,
+        "Registers for exams marked for auto-registration as soon as KUSSS opens them.",
+        quiet=True,
     )
 )

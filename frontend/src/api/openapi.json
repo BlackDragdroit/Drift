@@ -4426,6 +4426,138 @@
     }
    }
   },
+  "/api/study/exam-offers": {
+   "get": {
+    "tags": [
+     "study"
+    ],
+    "summary": "List Exam Offers",
+    "description": "Exam dates of the student's courses with their registration windows (from the sync).",
+    "operationId": "list_exam_offers_api_study_exam_offers_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ExamOfferOut"
+         },
+         "type": "array",
+         "title": "Response List Exam Offers Api Study Exam Offers Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/exam-offers/{offer_id}/register": {
+   "post": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Register Exam",
+    "description": "Register in KUSSS for exactly this exam date. `key` must be the one the learner confirmed;\nwith `dry_run` everything is checked against KUSSS but the form is not sent.",
+    "operationId": "register_exam_api_study_exam_offers__offer_id__register_post",
+    "parameters": [
+     {
+      "name": "offer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Offer Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExamRegisterIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamOfferOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/study/exam-offers/{offer_id}/auto": {
+   "put": {
+    "tags": [
+     "study"
+    ],
+    "summary": "Set Exam Auto",
+    "description": "Arm (or disarm) auto-registration: Drift registers the moment KUSSS opens the window.",
+    "operationId": "set_exam_auto_api_study_exam_offers__offer_id__auto_put",
+    "parameters": [
+     {
+      "name": "offer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Offer Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExamAutoIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamOfferOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/files/{path}": {
    "get": {
     "tags": [
@@ -5292,6 +5424,257 @@
      "total"
     ],
     "title": "DueQueueOut"
+   },
+   "ExamAutoIn": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "maxLength": 96,
+      "title": "Key"
+     },
+     "on": {
+      "type": "boolean",
+      "title": "On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "on"
+    ],
+    "title": "ExamAutoIn"
+   },
+   "ExamOfferOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "course_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Id"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "lva_number": {
+      "type": "string",
+      "title": "Lva Number"
+     },
+     "semester": {
+      "type": "string",
+      "title": "Semester"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "location": {
+      "type": "string",
+      "title": "Location"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "skz_label": {
+      "type": "string",
+      "title": "Skz Label"
+     },
+     "capacity": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capacity"
+     },
+     "registered_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Registered Count"
+     },
+     "signoff_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signoff Until"
+     },
+     "window_start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Window Start"
+     },
+     "window_end": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Window End"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "auto": {
+      "type": "boolean",
+      "title": "Auto"
+     },
+     "auto_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auto Status"
+     },
+     "last_message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Message"
+     },
+     "last_ok": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Ok"
+     },
+     "last_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "key",
+     "course_id",
+     "subject_id",
+     "title",
+     "lva_number",
+     "semester",
+     "starts_at",
+     "ends_at",
+     "location",
+     "note",
+     "skz_label",
+     "capacity",
+     "registered_count",
+     "signoff_until",
+     "window_start",
+     "window_end",
+     "state",
+     "auto",
+     "auto_status",
+     "last_message",
+     "last_ok",
+     "last_at"
+    ],
+    "title": "ExamOfferOut"
+   },
+   "ExamRegisterIn": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "maxLength": 96,
+      "title": "Key"
+     },
+     "dry_run": {
+      "type": "boolean",
+      "title": "Dry Run",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "title": "ExamRegisterIn"
    },
    "ExerciseCreate": {
     "properties": {

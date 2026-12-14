@@ -2,17 +2,26 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.base import utcnow
-from app.models.study import Course, Grade, Semester, StudyEvent, SyncedFile
+from app.models.study import (
+    Course,
+    ExamOffer,
+    Grade,
+    Registration,
+    Semester,
+    StudyEvent,
+    SyncedFile,
+)
 from app.models.subject import Subject
 from app.models.user import User
 from app.schemas.api import (
     CourseOut,
+    ExamOfferOut,
     GradeOut,
     GradesOut,
     SemesterSummaryOut,
@@ -202,3 +211,62 @@ def grades_overview(db: Session, user: User) -> GradesOut:
         average=_weighted(counted),
         semesters=semesters,
     )
+
+
+# --------------------------------------------------------------------------- exam registration
+
+
+def offer_out(db: Session, offer: ExamOffer) -> ExamOfferOut:
+    now = utcnow()
+    if offer.registered:
+        state = "registered"
+    elif offer.exam_id:
+        full = offer.capacity is not None and (offer.registered_count or 0) >= offer.capacity
+        state = "full" if full else "open"
+    elif offer.window_start and offer.window_start > now:
+        state = "upcoming"
+    else:
+        state = "closed"
+    reg = db.scalar(
+        select(Registration).where(
+            Registration.user_id == offer.user_id,
+            Registration.kind == "exam",
+            Registration.target_external_id == offer.key,
+        )
+    )
+    last = (reg.log or [])[-1] if reg and reg.log else None
+    course = db.get(Course, offer.course_id) if offer.course_id else None
+    return ExamOfferOut(
+        id=offer.id,
+        key=offer.key,
+        course_id=offer.course_id,
+        subject_id=course.subject_id if course else None,
+        title=offer.title,
+        lva_number=offer.lva_number,
+        semester=offer.semester,
+        starts_at=offer.starts_at,
+        ends_at=offer.ends_at,
+        location=offer.location,
+        note=offer.note,
+        skz_label=offer.skz_label,
+        capacity=offer.capacity,
+        registered_count=offer.registered_count,
+        signoff_until=offer.signoff_until,
+        window_start=offer.window_start,
+        window_end=offer.window_end,
+        state=state,
+        auto=bool(reg and reg.mode == "auto"),
+        auto_status=reg.status if reg and reg.mode == "auto" else None,
+        last_message=last.get("message") if last else None,
+        last_ok=last.get("ok") if last else None,
+        last_at=datetime.fromisoformat(last["at"]) if last and last.get("at") else None,
+    )
+
+
+def list_offers(db: Session, user: User) -> list[ExamOfferOut]:
+    rows = db.scalars(
+        select(ExamOffer)
+        .where(ExamOffer.user_id == user.id, ExamOffer.starts_at >= utcnow() - timedelta(hours=12))
+        .order_by(ExamOffer.starts_at, ExamOffer.title)
+    )
+    return [offer_out(db, o) for o in rows]

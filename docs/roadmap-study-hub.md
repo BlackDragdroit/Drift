@@ -173,6 +173,9 @@ subject page. See decisions, 2026-12-12. Not yet: Moodle folders and announcemen
 
 ## Phase 4: registrations (write)
 
+Status: **4a (exams) done** (2026-12-13): exam dates with windows in the sync, confirm mode,
+test run, auto mode. 4b (course registration) waits for the next registration period.
+
 - **Overview.** Open course and exam registrations with dates, places, deadlines and status.
 - **Confirm mode (default).** One click in Drift, a dialog states exactly what will be registered
   (course/exam, date, slot), Drift submits and then reads the status back from KUSSS.

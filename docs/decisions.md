@@ -335,3 +335,30 @@ closes LearnHarness too. Drift's own calls use a service header derived from `SE
 - **Not yet:** Moodle folders (`mod/folder`), announcements, a degree-plan view against the
   curriculum. Registrations (writing to KUSSS) are phase 4.
 
+## 2026-12-13 — Study hub, phase 4a: exam registration in KUSSS
+
+First time Drift writes to KUSSS. Course registration (4b) follows when the next registration
+period opens, so its pages can be captured with real data first.
+
+- **What KUSSS offers.** `szsearchexam.action` (exams of my courses) lists every exam date with
+  places, sign-off deadline and registration window. While a window is open the row has a
+  checkbox `examreg_action.<id>` and a study-programme select `skz.<id>`; one form posts them with
+  a per-page `token` to `examinationreg.action`. Before it opens there is no id, so an exam date's
+  identity is `key` = course, term, date, start time (`exam_offers`, filled by the sync).
+- **One write, in code.** `JkuSession.register_exam` is the only POST to KUSSS and only to
+  `examinationreg.action`, with digit-only ids and a hex token. Signing off
+  (`examinationregunreg.action`), course registration and `disenroll-study.action` are not
+  reachable. Drift never signs off and never picks a "closest" date.
+- **Confirm mode.** The dialog shows exactly what is sent (exam, course, date, place, study
+  programme); the request carries the `key` the learner saw. Right before sending, Drift reads
+  the registrations (already registered: nothing is sent) and a fresh exam page, requires the
+  same `key` with an open checkbox, then posts and reads the registrations back. Only that
+  read-back counts as success; KUSSS's message is stored with the attempt.
+- **Test run.** The same path without the POST, so the whole chain can be checked against the
+  real KUSSS without registering.
+- **Auto mode.** Per exam date, armed by the learner. The quiet `jku_autoreg` task checks every
+  minute (a skipped run leaves no log row); from two minutes before the window opens it polls the
+  exam page every 10 s, registers when the exact date becomes open, gives up 15 minutes after
+  the announced opening or after three failed submissions, and sends a push with the result.
+- **Log.** Attempts live on the `registrations` row from phase 1 (`log`, `attempts`, `status`).
+

@@ -287,6 +287,131 @@ def parse_exam_registrations(html: str) -> list[ExamRegistration]:
     return out
 
 
+# --------------------------------------------------------------------------- exam offers
+
+EXAM_SEARCH = ("szsearchexam.action", {"search": "true", "searchType": "mylvas"})
+REGISTER_FORM = "examinationreg.action"
+
+
+@dataclass
+class ExamOffer:
+    """An exam date of one of the student's courses (`szsearchexam.action`, "my courses").
+
+    `exam_id` (and `skz`) exist only while registration is open: KUSSS then shows a checkbox
+    `examreg_action.<id>` and a study-programme select `skz.<id>`. Before that, the row shows the
+    registration window but no id, so the stable identity is `key` (course, term, date, time).
+    """
+
+    title: str
+    lva_number: str
+    semester: str
+    on: date
+    time_from: str  # "13:45", "" when KUSSS gives no time
+    time_to: str
+    location: str
+    note: str = ""
+    exam_id: str | None = None
+    skz: str | None = None
+    skz_label: str = ""
+    capacity: int | None = None  # None: unlimited / unknown
+    registered_count: int | None = None
+    signoff_until: datetime | None = None
+    window_start: datetime | None = None
+    window_end: datetime | None = None
+
+    @property
+    def key(self) -> str:
+        return f"{self.lva_number}:{self.semester}:{self.on.isoformat()}:{self.time_from}"
+
+    @property
+    def starts_at(self) -> datetime:
+        return _vienna(self.on.strftime("%d.%m.%Y"), self.time_from or "00:00")
+
+    @property
+    def ends_at(self) -> datetime | None:
+        if not self.time_to or self.time_to == self.time_from:
+            return None
+        return _vienna(self.on.strftime("%d.%m.%Y"), self.time_to)
+
+
+_STAMP = r"(\d{2}\.\d{2}\.\d{4})\s+(\d{1,2}:\d{2})"
+
+
+def parse_exam_offers(html: str) -> tuple[str | None, list[ExamOffer]]:
+    """The registration form's token and every exam date listed for the student's courses."""
+    soup = _soup(html)
+    form = soup.find("form", attrs={"action": re.compile(rf"(^|/){re.escape(REGISTER_FORM)}$")})
+    if form is None:
+        if "Keine Prüfungen" in html or "No exams" in html:
+            return None, []
+        raise ParseError("Exam registration list not found.")
+    token_input = form.find("input", attrs={"name": "token"})
+    token = token_input.get("value") if token_input else None
+    out: list[ExamOffer] = []
+    for row in form.find_all("tr"):
+        cells = row.find_all("td", recursive=False)
+        if len(cells) != 5 or cells[0].get("rowspan") != "2":
+            continue
+        head = _text(cells[1])
+        m = re.search(r"\((\w{6}),\s*(\d{4}[WS])\)", head)
+        try:
+            on = datetime.strptime(_text(cells[2]), "%d.%m.%Y").date()
+        except ValueError as e:
+            raise ParseError(f"Unexpected exam date {_text(cells[2])!r}.") from e
+        when = _text(cells[3])
+        tm = re.match(r"(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*Uhr\s*/\s*(.*)", when)
+        t_from, t_to = (tm.group(1), tm.group(2)) if tm else ("", "")
+        if t_from == "00:00" and t_to == "00:00":
+            t_from = t_to = ""
+        offer = ExamOffer(
+            title=re.sub(r"\s*\(\w{6},\s*\d{4}[WS]\)", "", head).strip(),
+            lva_number=lva_number(m.group(1)) if m else "",
+            semester=m.group(2) if m else "",
+            on=on,
+            time_from=t_from,
+            time_to=t_to,
+            location=(tm.group(3).strip() if tm else when).strip(" /"),
+        )
+        box = cells[0].find("input", attrs={"type": "checkbox", "name": True})
+        if box is not None and (mm := re.fullmatch(r"examreg_action\.(\d+)", box["name"])):
+            offer.exam_id = mm.group(1)
+            sel = cells[4].find("select", attrs={"name": f"skz.{offer.exam_id}"})
+            opt = sel and (sel.find("option", selected=True) or sel.find("option"))
+            if opt is not None:
+                offer.skz, offer.skz_label = opt.get("value"), _text(opt)
+        info_row = row.find_next_sibling("tr")
+        info_cell = info_row.find("td") if info_row else None
+        if info_cell is not None:
+            small = info_cell.find("small")
+            info = _text(small) if small else ""
+            note = _text(info_cell)
+            offer.note = note.replace(info, "").strip() if info else note
+            if mm := re.search(r"TeilnehmerInnenzahl:\s*(\d+)", info):
+                offer.capacity = int(mm.group(1))
+            if mm := re.search(r"Anmeldungen:\s*(\d+)", info):
+                offer.registered_count = int(mm.group(1))
+            if mm := re.search(r"Abmeldeschluss:\s*\w*\.?\s*" + _STAMP, info):
+                offer.signoff_until = _vienna(mm.group(1), mm.group(2))
+            if mm := re.search(r"Anmeldezeitraum:\s*" + _STAMP + r"\s*-\s*" + _STAMP, info):
+                offer.window_start = _vienna(mm.group(1), mm.group(2))
+                offer.window_end = _vienna(mm.group(3), mm.group(4))
+        out.append(offer)
+    return token, out
+
+
+def page_message(html: str) -> str:
+    """KUSSS's feedback after a form was sent (error / info / success boxes), as plain text."""
+    msgs: list[str] = []
+    pattern = re.compile(r"(error|info|success|warning|message|hint)", re.I)
+    for el in _soup(html).find_all(class_=pattern):
+        if "error_icon" in (el.get("class") or []) or el.find(class_=pattern):
+            continue
+        t = _text(el)
+        if 4 < len(t) < 400:
+            msgs.append(t)
+    return " · ".join(dict.fromkeys(msgs))[:500]
+
+
 # --------------------------------------------------------------------------- iCal
 
 

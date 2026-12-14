@@ -30,6 +30,30 @@ def calendar(d1: date, d2: date) -> str:
     return text.replace("{D1}", d1.strftime("%Y%m%d")).replace("{D2}", d2.strftime("%Y%m%d"))
 
 
+def exam_search(today: date, *, b_open: bool = False) -> str:
+    """The exam search page: A open now, B opening tomorrow (or open), C already registered."""
+    f = lambda d: (today + timedelta(days=d)).strftime("%d.%m.%Y")  # noqa: E731
+    html = page("kusss_szsearchexam.html")
+    b_select = '<input name="examreg_action.5002" type="checkbox"/>' if b_open else "--"
+    b_skz = (
+        '<select name="skz.5002"><option selected="selected" value="378">033 254</option></select>'
+        if b_open
+        else "--"
+    )
+    for k, v in {
+        "{EA}": f(20),
+        "{WAS}": f(-5),
+        "{WAE}": f(10),
+        "{EB}": f(40),
+        "{WBS}": f(1),
+        "{WBE}": f(30),
+        "{B_SELECT}": b_select,
+        "{B_SKZ}": b_skz,
+    }.items():
+        html = html.replace(k, v)
+    return html
+
+
 def moodle_answers(t1: int, t2: int) -> dict[str, Any]:
     raw = (FIX / "moodle_ajax.json").read_text(encoding="utf-8")
     return json.loads(raw.replace("{T1}", str(t1)).replace("{T2}", str(t2)))
@@ -161,7 +185,10 @@ class FakeJku:
                 "ical-multi-form-sz.action",
             )
         }
+        self.pages["szsearchexam.action"] = exam_search(today)
         self.calendar = calendar(self.d1, self.d2)
+        self.posted: list[tuple[str, str, str]] = []
+        self.confirm_registration = True
         self.pdf = make_text_pdf(tmp / "slides.pdf", pages=2).read_bytes()
         self.requests: list[str] = []
         self.expire_once = False
@@ -172,6 +199,22 @@ class FakeJku:
             self.expire_once = False
             raise SessionExpired("gone")
         return self.pages[name]
+
+    def register_exam(self, token: str, exam_id: str, skz: str) -> str:
+        self.requests.append("examinationreg.action")
+        self.posted.append((token, exam_id, skz))
+        if self.confirm_registration:
+            exam_on = {"5001": 20, "5002": 40}[exam_id]
+            day = (date.today() + timedelta(days=exam_on)).strftime("%d.%m.%Y")
+            row = (
+                '<tr class="darkcell"><td><strong>Machine Learning Basics (363040,2026W)</strong>'
+                f"</td><td>{day}</td><td>10:00 - 11:30 Uhr/HS 3</td><td>033 254</td><td>"
+                f'<input name="signoff_registration_action.{exam_id}" type="submit"/></td></tr>'
+            )
+            key = "szexaminationlist.action"
+            self.pages[key] = self.pages[key].replace("</table></form>", row + "</table></form>")
+            return '<html><div class="successmessage">Anmeldung erfolgreich.</div></html>'
+        return '<html><div class="errormessage">Anmeldung nicht möglich.</div></html>'
 
     def kusss_calendar(self, url: str) -> str:
         self.requests.append("calendar")
@@ -223,6 +266,8 @@ def jku(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeJku:
 
     fake.logins = logins  # type: ignore[attr-defined]
     monkeypatch.setattr("app.services.jku.sync.open_session", opener)
+    monkeypatch.setattr("app.services.jku.registration.open_session", opener)
+    monkeypatch.setattr("app.services.jku.registration._sleep", lambda s: None)
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(
         "app.services.push.notify",

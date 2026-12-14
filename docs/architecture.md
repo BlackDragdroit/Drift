@@ -35,7 +35,7 @@
 | `app/services/extraction.py` | Claude extraction: output schema (`ChunkOut`), system/user prompts, forced tool call, validation retry, chunk planning, stitching, draft building, cost table |
 | `app/services/jobs.py` | In-process job runner (`JobRunner`), `run_extraction`, startup recovery |
 | `app/services/schedule.py` | Stateless scheduler: remaining topics in prerequisite order spread over the days until the exam, capacity-aware |
-| `app/services/jku/` | JKU sync: `client.py` (browser login, HTTP session, KUSSS allowlist), `kusss.py` / `moodle.py` (parsers), `sync.py` (writes courses, events, grades, file lists; on-demand file import; scheduler task `jku_sync`) |
+| `app/services/jku/` | JKU sync: `client.py` (browser login, HTTP session, KUSSS allowlist), `kusss.py` / `moodle.py` (parsers), `sync.py` (writes courses, events, grades, file lists; on-demand file import; scheduler task `jku_sync`), `registration.py` (exam registration: confirm, test run, auto mode; task `jku_autoreg`) |
 | `app/services/study.py`, `app/api/study.py` | Studies read side: courses + subject links, dates, grades summary |
 | `app/services/activity.py` | Activity log, streaks, weak spots, study sessions |
 | `app/services/practice.py` | Practice queue (filters, random / sequential / exam mix) |

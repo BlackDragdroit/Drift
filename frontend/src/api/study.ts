@@ -11,6 +11,7 @@ export type StudyEvent = S['StudyEventOut']
 export type GradesOverview = S['GradesOut']
 export type GradeRow = S['GradeOut']
 export type CourseFile = S['CourseFileOut']
+export type ExamOffer = S['ExamOfferOut']
 
 export const studyKeys = {
   all: ['study'] as const,
@@ -19,6 +20,7 @@ export const studyKeys = {
   events: (params: EventParams) => ['study', 'events', params] as const,
   grades: ['study', 'grades'] as const,
   files: (courseId: number) => ['study', 'files', courseId] as const,
+  offers: ['study', 'offers'] as const,
 }
 
 export type EventParams = { days?: number; include_lectures?: boolean; subject_id?: number }
@@ -102,5 +104,33 @@ export function useImportFile() {
       qc.invalidateQueries({ queryKey: ['study', 'files'] })
       qc.invalidateQueries({ queryKey: ['documents'] })
     },
+  })
+}
+
+export function useExamOffers() {
+  return useQuery({ queryKey: studyKeys.offers, queryFn: async () => unwrap(await api.GET('/api/study/exam-offers')) as ExamOffer[] })
+}
+
+/** Registers in KUSSS for exactly this exam date (`key` is what the learner confirmed); `dryRun` sends nothing. */
+export function useRegisterExam() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ offer, dryRun }: { offer: ExamOffer; dryRun: boolean }) =>
+      unwrap(
+        await api.POST('/api/study/exam-offers/{offer_id}/register', {
+          params: { path: { offer_id: offer.id } },
+          body: { key: offer.key, dry_run: dryRun },
+        }),
+      ) as ExamOffer,
+    onSettled: () => qc.invalidateQueries({ queryKey: studyKeys.all }),
+  })
+}
+
+export function useExamAuto() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ offer, on }: { offer: ExamOffer; on: boolean }) =>
+      unwrap(await api.PUT('/api/study/exam-offers/{offer_id}/auto', { params: { path: { offer_id: offer.id } }, body: { key: offer.key, on } })) as ExamOffer,
+    onSettled: () => qc.invalidateQueries({ queryKey: studyKeys.offers }),
   })
 }

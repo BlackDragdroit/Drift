@@ -151,6 +151,45 @@ class SyncedFile(TimestampMixin, Base):
     external_id: Mapped[str] = mapped_column(String(128), nullable=False)
 
 
+class ExamOffer(TimestampMixin, Base):
+    """An exam date KUSSS lists for one of the student's courses, with its registration window.
+
+    `key` (course, term, date, time) is the identity; `exam_id` appears only while registration
+    is open. `registered` mirrors KUSSS's own list of registrations.
+    """
+
+    __tablename__ = "exam_offers"
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_exam_offer_key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    course_id: Mapped[int | None] = mapped_column(
+        ForeignKey("courses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    key: Mapped[str] = mapped_column(String(96), nullable=False)
+    exam_id: Mapped[str] = mapped_column(String(16), default="", nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    lva_number: Mapped[str] = mapped_column(String(32), default="", nullable=False)
+    semester: Mapped[str] = mapped_column(String(16), default="", nullable=False)
+    starts_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)  # naive UTC
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    location: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    skz: Mapped[str] = mapped_column(String(16), default="", nullable=False)
+    skz_label: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    capacity: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    registered_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    signoff_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    window_start: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    window_end: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    registered: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0", nullable=False
+    )
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class Registration(TimestampMixin, Base):
     """A wish to be registered for an exam or course in KUSSS, and what happened to it.
 

@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { Badge, Checkbox, EmptyState, Spinner } from '@/components/ui/misc'
 import { EventRow } from '@/features/study/EventRow'
+import { ExamRegistrations } from '@/features/study/ExamRegistrations'
 import { dayLabel, groupByDay, relative } from '@/features/study/time'
 import { t } from '@/i18n'
 import { cn, parseUtc } from '@/lib/utils'
@@ -104,6 +105,7 @@ export function StudyPage() {
               <ComingUp />
               <GradesCard />
             </div>
+            <ExamRegistrations />
             <CoursesSection courses={courses} />
           </div>
         )}

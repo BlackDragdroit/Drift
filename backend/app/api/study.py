@@ -9,11 +9,14 @@ from app.core.crypto import credentials_available
 from app.core.deps import DB, CurrentUser
 from app.models.base import utcnow
 from app.models.connection import SyncRun
-from app.models.study import Course, StudyEvent
+from app.models.study import Course, ExamOffer, StudyEvent
 from app.schemas.api import (
     CourseFileOut,
     CourseLinkIn,
     CourseOut,
+    ExamAutoIn,
+    ExamOfferOut,
+    ExamRegisterIn,
     GradesOut,
     StudyEventOut,
     StudyEventPatch,
@@ -21,6 +24,7 @@ from app.schemas.api import (
     SyncRunOut,
 )
 from app.services import connections, study
+from app.services.jku import registration
 from app.services.jku import sync as jku_sync
 from app.services.jku.client import JkuError
 from app.services.scheduler import scheduler
@@ -120,3 +124,46 @@ def patch_event(event_id: int, body: StudyEventPatch, db: DB, user: CurrentUser)
 @router.get("/grades", response_model=GradesOut)
 def get_grades(db: DB, user: CurrentUser) -> GradesOut:
     return study.grades_overview(db, user)
+
+
+# --------------------------------------------------------------------------- exam registration
+
+
+def _offer(db: DB, user: CurrentUser, offer_id: int) -> ExamOffer:
+    offer = db.get(ExamOffer, offer_id)
+    if offer is None or offer.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such exam.")
+    return offer
+
+
+@router.get("/exam-offers", response_model=list[ExamOfferOut])
+def list_exam_offers(db: DB, user: CurrentUser) -> list[ExamOfferOut]:
+    """Exam dates of the student's courses with their registration windows (from the sync)."""
+    return study.list_offers(db, user)
+
+
+@router.post("/exam-offers/{offer_id}/register", response_model=ExamOfferOut)
+def register_exam(offer_id: int, body: ExamRegisterIn, db: DB, user: CurrentUser) -> ExamOfferOut:
+    """Register in KUSSS for exactly this exam date. `key` must be the one the learner confirmed;
+    with `dry_run` everything is checked against KUSSS but the form is not sent."""
+    offer = _offer(db, user, offer_id)
+    try:
+        registration.register_exam(
+            db, user.id, offer.id, expected_key=body.key, dry_run=body.dry_run
+        )
+    except registration.RegistrationError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+    db.refresh(offer)
+    return study.offer_out(db, offer)
+
+
+@router.put("/exam-offers/{offer_id}/auto", response_model=ExamOfferOut)
+def set_exam_auto(offer_id: int, body: ExamAutoIn, db: DB, user: CurrentUser) -> ExamOfferOut:
+    """Arm (or disarm) auto-registration: Drift registers the moment KUSSS opens the window."""
+    offer = _offer(db, user, offer_id)
+    try:
+        registration.set_auto(db, user.id, offer.id, on=body.on, expected_key=body.key)
+    except registration.RegistrationError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+    db.refresh(offer)
+    return study.offer_out(db, offer)

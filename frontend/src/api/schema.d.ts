@@ -1439,6 +1439,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/exam-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exam Offers
+         * @description Exam dates of the student's courses with their registration windows (from the sync).
+         */
+        get: operations["list_exam_offers_api_study_exam_offers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/exam-offers/{offer_id}/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register Exam
+         * @description Register in KUSSS for exactly this exam date. `key` must be the one the learner confirmed;
+         *     with `dry_run` everything is checked against KUSSS but the form is not sent.
+         */
+        post: operations["register_exam_api_study_exam_offers__offer_id__register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/exam-offers/{offer_id}/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Exam Auto
+         * @description Arm (or disarm) auto-registration: Drift registers the moment KUSSS opens the window.
+         */
+        put: operations["set_exam_auto_api_study_exam_offers__offer_id__auto_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/files/{path}": {
         parameters: {
             query?: never;
@@ -1757,6 +1818,75 @@ export interface components {
             new: number;
             /** Total */
             total: number;
+        };
+        /** ExamAutoIn */
+        ExamAutoIn: {
+            /** Key */
+            key: string;
+            /** On */
+            on: boolean;
+        };
+        /** ExamOfferOut */
+        ExamOfferOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Course Id */
+            course_id: number | null;
+            /** Subject Id */
+            subject_id: number | null;
+            /** Title */
+            title: string;
+            /** Lva Number */
+            lva_number: string;
+            /** Semester */
+            semester: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Location */
+            location: string;
+            /** Note */
+            note: string;
+            /** Skz Label */
+            skz_label: string;
+            /** Capacity */
+            capacity: number | null;
+            /** Registered Count */
+            registered_count: number | null;
+            /** Signoff Until */
+            signoff_until: string | null;
+            /** Window Start */
+            window_start: string | null;
+            /** Window End */
+            window_end: string | null;
+            /** State */
+            state: string;
+            /** Auto */
+            auto: boolean;
+            /** Auto Status */
+            auto_status: string | null;
+            /** Last Message */
+            last_message: string | null;
+            /** Last Ok */
+            last_ok: boolean | null;
+            /** Last At */
+            last_at: string | null;
+        };
+        /** ExamRegisterIn */
+        ExamRegisterIn: {
+            /** Key */
+            key: string;
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
         };
         /** ExerciseCreate */
         ExerciseCreate: {
@@ -6524,6 +6654,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GradesOut"];
+                };
+            };
+        };
+    };
+    list_exam_offers_api_study_exam_offers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamOfferOut"][];
+                };
+            };
+        };
+    };
+    register_exam_api_study_exam_offers__offer_id__register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamRegisterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamOfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_exam_auto_api_study_exam_offers__offer_id__auto_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamAutoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamOfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
