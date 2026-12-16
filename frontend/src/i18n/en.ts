@@ -67,6 +67,12 @@ export const en = {
     answerLocked: 'Locked when the solution was revealed', answerEmpty: 'You revealed the solution without writing an answer.', revealHint: 'Ctrl+Enter reveals the solution',
     compare: 'Compare', noAnswer: 'no answer written',
   },
+  download: {
+    button: 'Download', title: 'Download material', hint: 'Saved to this device: one PDF, or a ZIP for several.',
+    inDrift: 'In Drift', all: 'All', none: 'None', fromMoodle: 'On Moodle, not in Drift yet', moodleHint: 'Ticked files are added to this subject first, then downloaded with the rest.',
+    one: 'Download 1 PDF', many: 'Download {n} PDFs', nothing: 'Tick the files you need.', size: '{size} MB',
+    fetching: 'Fetching from Moodle, {done} of {total}…', failed: 'Not downloaded: {names}', empty: 'No PDFs yet. Upload some, or add them from Moodle.',
+  },
   documents: {
     title: 'Exercise sheets (PDF)', upload: 'Upload PDF', dropHint: 'Drop a PDF here or click to choose', uploading: 'Uploading…',
     pages: '{n} pages', scanned: 'scanned', extract: 'Extract exercises', extracting: 'Extracting…', review: 'Review {n} exercises', reviewEmpty: 'Review', readyForReview: 'Ready for review',
@@ -75,7 +81,7 @@ export const en = {
     progress: 'Pages {pages} · chunk {done} of {total}', queued: 'Queued…', tokens: '{in} in / {out} out', cost: '≈ ${cost}',
     noDocuments: 'No PDFs yet.', noDocumentsHint: 'Upload an exercise sheet or problem collection. Claude turns it into individual exercises that you review before saving.',
     startTitle: 'Extract exercises', pageRange: 'Page range', allPages: 'All pages', plan: 'Suggest topics from plan', anyPlan: 'All plans of this subject',
-    model: 'Model', start: 'Start', apiKeyMissing: 'Set ANTHROPIC_API_KEY on the server to enable extraction.', openPdf: 'Open PDF', history: 'Runs',
+    model: 'Model', start: 'Start', apiKeyMissing: 'Set ANTHROPIC_API_KEY on the server to enable extraction.', openPdf: 'Open PDF', downloadPdf: 'Download', history: 'Runs',
     noKey: 'No API key configured',
   },
   review: {

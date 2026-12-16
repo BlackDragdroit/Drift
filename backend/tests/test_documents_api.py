@@ -245,3 +245,56 @@ def test_cancel_pending_and_recover_stale(
     assert jobs.recover_stale_jobs(db_session) == 1
     assert "restart" in auth_client.get(f"/api/jobs/{running.id}").json()["error"]
     assert auth_client.delete(f"/api/jobs/{running.id}").status_code == 204
+
+
+def test_download_single_pdf_and_zip(auth_client: TestClient, subject_with_plan, tmp_path):
+    import io
+    import zipfile
+
+    sid = subject_with_plan["subject_id"]
+    a = upload(auth_client, make_text_pdf(tmp_path / "a.pdf", pages=1), sid, "Sheet: 1/2").json()
+    b = upload(auth_client, make_text_pdf(tmp_path / "b.pdf", pages=2), sid, "Slides").json()
+
+    r = auth_client.get(f"/api/documents/{a['id']}/file?download=true")
+    assert r.status_code == 200
+    assert r.headers["content-disposition"].startswith("attachment")
+    assert "Sheet%201%202.pdf" in r.headers["content-disposition"]
+    assert (
+        auth_client.get(f"/api/documents/{a['id']}/file")
+        .headers["content-disposition"]
+        .startswith("inline")
+    )
+
+    r = auth_client.get("/api/documents/archive", params={"subject_id": sid})
+    assert r.status_code == 200, r.text
+    assert r.headers["content-type"] == "application/zip"
+    names = sorted(zipfile.ZipFile(io.BytesIO(r.content)).namelist())
+    assert names == ["Sheet 1 2.pdf", "Slides.pdf"]
+
+    r = auth_client.get("/api/documents/archive", params={"subject_id": sid, "ids": [b["id"]]})
+    assert zipfile.ZipFile(io.BytesIO(r.content)).namelist() == ["Slides.pdf"]
+
+    # Foreign or unknown ids, and other users' subjects, are refused.
+    r = auth_client.get("/api/documents/archive", params={"subject_id": sid, "ids": [9999]})
+    assert r.status_code == 404
+    assert auth_client.get("/api/documents/archive", params={"subject_id": 9999}).status_code == 404
+
+
+def test_zip_numbers_duplicate_names(tmp_path):
+    import zipfile
+
+    from app.models.document import Document
+    from app.services import archive
+
+    for name in ("x.pdf", "y.pdf"):
+        (tmp_path / name).write_bytes(b"%PDF-1.4")
+    docs = [
+        Document(id=1, title="Notes", filename="x.pdf", path="x.pdf"),
+        Document(id=2, title="notes", filename="y.pdf", path="y.pdf"),
+        Document(id=3, title="Gone", filename="z.pdf", path="z.pdf"),
+    ]
+    path = archive.zip_documents(docs, tmp_path)
+    try:
+        assert zipfile.ZipFile(path).namelist() == ["Notes.pdf", "notes (2).pdf"]
+    finally:
+        path.unlink()

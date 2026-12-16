@@ -15,6 +15,25 @@ export const docKeys = {
 const ACTIVE: Job['status'][] = ['pending', 'running']
 export const isActiveJob = (job?: Job | null) => !!job && ACTIVE.includes(job.status)
 
+/** Saves a same-origin URL to the device through the browser's download (session cookie included). */
+export function saveToDevice(url: string) {
+  const a = window.document.createElement('a')
+  a.href = url
+  a.download = ''
+  window.document.body.appendChild(a)
+  a.click()
+  a.remove()
+}
+
+export const documentDownloadUrl = (id: number) => `/api/documents/${id}/file?download=true`
+
+/** One ZIP of the subject's PDFs: all of them, or just `ids`. */
+export function documentsArchiveUrl(subjectId: number, ids?: number[]) {
+  const q = new URLSearchParams({ subject_id: String(subjectId) })
+  for (const id of ids ?? []) q.append('ids', String(id))
+  return `/api/documents/archive?${q}`
+}
+
 export function useDocuments(subjectId: number) {
   return useQuery({
     queryKey: docKeys.documents(subjectId),

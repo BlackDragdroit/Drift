@@ -1,8 +1,9 @@
 // A course's Moodle files (listed by the sync; PDFs added to the subject on demand) and the
 // small external-link chip used beside courses.
-import { Check, ExternalLink, FileText, Plus } from 'lucide-react'
+import { Check, Download, ExternalLink, FileText, Plus } from 'lucide-react'
 import { useState } from 'react'
 
+import { documentDownloadUrl } from '@/api/documents'
 import { type Course, useCourseFiles, useImportFile } from '@/api/study'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/misc'
@@ -30,10 +31,17 @@ export function CourseFiles({ course }: { course: Course }) {
                     <span className="truncate">{f.name}</span>
                   </a>
                   {f.document_id ? (
-                    <span className="flex shrink-0 items-center gap-1 text-xs text-positive">
-                      <Check className="h-3 w-3" />
-                      {t('study.inDocuments')}
-                    </span>
+                    <>
+                      <span className="flex shrink-0 items-center gap-1 text-xs text-positive">
+                        <Check className="h-3 w-3" />
+                        <span className="hidden sm:inline">{t('study.inDocuments')}</span>
+                      </span>
+                      <Button variant="ghost" size="icon-sm" asChild>
+                        <a href={documentDownloadUrl(f.document_id)} download aria-label={t('documents.downloadPdf')} title={t('documents.downloadPdf')}>
+                          <Download className="h-3.5 w-3.5" />
+                        </a>
+                      </Button>
+                    </>
                   ) : f.outcome === 'not_pdf' ? (
                     <span className="shrink-0 text-xs text-fg-subtle">{t('study.notPdf')}</span>
                   ) : (

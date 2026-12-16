@@ -435,3 +435,17 @@ period opens, so its pages can be captured with real data first.
   same-site (glaucus.at), so the Lax gate cookie works in the frame. In a normal browser tab
   sessions still open in a new tab.
 
+
+## 2026-12-16 — Download material to the device
+
+- **Pick what you need, get one file.** The Material tab has a *Download* dialog: the subject's
+  PDFs (all ticked) and, below, Moodle PDFs of its courses that are not in Drift yet (unticked).
+  Ticked Moodle files are first added to the subject through the normal import (one at a time,
+  same KUSSS/Moodle session rules), then everything is saved: one PDF as itself, several as one
+  ZIP (`GET /documents/archive?subject_id=&ids=`). A Moodle file that turns out not to be a PDF
+  is named in the dialog; the rest still downloads.
+- The ZIP is built in a temporary file and deleted after sending; entries are stored, not
+  compressed (PDFs barely shrink), named by document title with duplicates numbered. At most 200
+  files per ZIP.
+- Single PDFs: *Download* in a document's menu and beside Moodle files already added
+  (`/documents/{id}/file?download=true`, attachment instead of inline).

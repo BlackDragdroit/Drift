@@ -1,8 +1,9 @@
-import { AlertCircle, CheckCircle2, ExternalLink, FileText, Loader2, MoreHorizontal, Play, ScanLine, Sparkles, Trash2, Upload, XCircle } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Download, ExternalLink, FileText, Loader2, MoreHorizontal, Play, ScanLine, Sparkles, Trash2, Upload, XCircle } from 'lucide-react'
 import { useRef, useState, type DragEvent } from 'react'
 import { Link } from 'react-router'
 
-import { isActiveJob, useCancelJob, useDeleteDocument, useDocuments, useStartExtraction, useUploadDocument } from '@/api/documents'
+import { documentDownloadUrl, isActiveJob, useCancelJob, useDeleteDocument, useDocuments, useStartExtraction, useUploadDocument } from '@/api/documents'
+import type { Course } from '@/api/study'
 import type { Document, Job, PlanSummary } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
@@ -11,8 +12,12 @@ import { Badge, Dropdown, DropdownContent, DropdownItem, DropdownSeparator, Drop
 import { t } from '@/i18n'
 import { cn, formatDate } from '@/lib/utils'
 
-export function DocumentsSection({ subjectId, plans }: { subjectId: number; plans: PlanSummary[] }) {
+import { DownloadDialog } from './DownloadDialog'
+
+export function DocumentsSection({ subjectId, plans, courses }: { subjectId: number; plans: PlanSummary[]; courses?: Course[] }) {
   const { data: documents } = useDocuments(subjectId)
+  const [downloadOpen, setDownloadOpen] = useState(false)
+  const canDownload = (documents?.length ?? 0) > 0 || (courses ?? []).some((c) => c.file_count > 0)
   const upload = useUploadDocument(subjectId)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -42,11 +47,19 @@ export function DocumentsSection({ subjectId, plans }: { subjectId: number; plan
           {t('documents.title')}
           {documents && documents.length > 0 && <span className="rounded-full bg-bg-sunken px-1.5 py-0.5 text-[11px] text-fg-muted tabular-nums">{documents.length}</span>}
         </h2>
-        <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} disabled={upload.isPending}>
-          {upload.isPending ? <Spinner /> : <Upload className="h-4 w-4" />} {upload.isPending ? t('documents.uploading') : t('documents.upload')}
-        </Button>
+        <div className="flex items-center gap-1.5">
+          {canDownload && (
+            <Button size="sm" variant="ghost" onClick={() => setDownloadOpen(true)}>
+              <Download className="h-4 w-4" /> {t('download.button')}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} disabled={upload.isPending}>
+            {upload.isPending ? <Spinner /> : <Upload className="h-4 w-4" />} {upload.isPending ? t('documents.uploading') : t('documents.upload')}
+          </Button>
+        </div>
         <input ref={fileRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
       </div>
+      <DownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} subjectId={subjectId} courses={courses} />
       {error && <p className="mb-2 text-sm text-negative">{error}</p>}
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
@@ -135,6 +148,11 @@ function DocumentRow({ doc, subjectId, plans }: { doc: Document; subjectId: numb
             <DropdownItem asChild>
               <a href={`/api/documents/${doc.id}/file`} target="_blank" rel="noreferrer">
                 <ExternalLink className="h-4 w-4" /> {t('documents.openPdf')}
+              </a>
+            </DropdownItem>
+            <DropdownItem asChild>
+              <a href={documentDownloadUrl(doc.id)} download>
+                <Download className="h-4 w-4" /> {t('documents.downloadPdf')}
               </a>
             </DropdownItem>
             <DropdownSeparator />

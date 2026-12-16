@@ -473,6 +473,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Archive
+         * @description The subject's PDFs (all, or the given ids) as one ZIP, to save on the learner's device.
+         */
+        get: operations["download_archive_api_documents_archive_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/{document_id}": {
         parameters: {
             query?: never;
@@ -498,7 +518,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** File */
+        /**
+         * File
+         * @description The PDF, shown in the browser, or saved to the device with `download=true`.
+         */
         get: operations["file_api_documents__document_id__file_get"];
         put?: never;
         post?: never;
@@ -4775,6 +4798,38 @@ export interface operations {
             };
         };
     };
+    download_archive_api_documents_archive_get: {
+        parameters: {
+            query: {
+                subject_id: number;
+                ids?: number[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_api_documents__document_id__get: {
         parameters: {
             query?: never;
@@ -4837,7 +4892,9 @@ export interface operations {
     };
     file_api_documents__document_id__file_get: {
         parameters: {
-            query?: never;
+            query?: {
+                download?: boolean;
+            };
             header?: never;
             path: {
                 document_id: number;

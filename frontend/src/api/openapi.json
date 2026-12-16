@@ -1612,6 +1612,66 @@
     }
    }
   },
+  "/api/documents/archive": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Download Archive",
+    "description": "The subject's PDFs (all, or the given ids) as one ZIP, to save on the learner's device.",
+    "operationId": "download_archive_api_documents_archive_get",
+    "parameters": [
+     {
+      "name": "subject_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Subject Id"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Ids"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/documents/{document_id}": {
    "get": {
     "tags": [
@@ -1693,6 +1753,7 @@
      "documents"
     ],
     "summary": "File",
+    "description": "The PDF, shown in the browser, or saved to the device with `download=true`.",
     "operationId": "file_api_documents__document_id__file_get",
     "parameters": [
      {
@@ -1702,6 +1763,16 @@
       "schema": {
        "type": "integer",
        "title": "Document Id"
+      }
+     },
+     {
+      "name": "download",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Download"
       }
      }
     ],

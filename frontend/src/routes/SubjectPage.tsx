@@ -208,7 +208,7 @@ export function SubjectPage() {
                 </div>
               </section>
             )}
-            <DocumentsSection subjectId={subject.id} plans={subject.plans} />
+            <DocumentsSection subjectId={subject.id} plans={subject.plans} courses={courses} />
           </div>
         )}
 

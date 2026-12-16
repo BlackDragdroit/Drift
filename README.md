@@ -42,6 +42,8 @@ PWA with push notifications.
   for the login, plain HTTP after it) and reads courses, the timetable, exam dates and windows,
   registered exams and grades with ECTS. From Moodle it reads deadlines and file lists; PDFs are
   added to a subject on demand. Synced data never touches your progress, notes or attempts.
+- **Material to go**: pick the PDFs you need (from Drift, or Moodle files not added yet) and save
+  them to your device, one PDF or a ZIP.
 - **Exam registration (the only write)**: confirm mode with a test run, or auto mode that polls
   shortly before the window opens and submits at opening, with bounded retries. Every attempt is
   logged with KUSSS's answer.
